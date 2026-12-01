@@ -119,7 +119,7 @@ table(s,.8,2.0,11.8,[['Challenge','Addressed by'],['Bad meters: frozen values, w
 s=slide('Working Demo','DEMO, ~2 min, QIDK only. Board and its processes; Live page: NPU ms; NPU lab run; inject a fault, flag at the next check; ask the assistant why. Backup video on this slide: pause and explain.')
 head(s,.7,1.45,'End-to-End Working on Device'); text(s,.7,1.85,12,.4,'All on the QIDK: live check → run on the NPU → inject a fault → flagged → the on-board assistant explains',16)
 head(s,.7,2.35,'Demo Video / Screenshots')
-if VIDEO.exists(): s.shapes.add_movie(str(VIDEO),X(.8),Y(2.85),X(6.6),Y(3.95),poster_frame_image=str(F/'dashboard_live.png'),mime_type='video/mp4')
+if VIDEO.exists(): s.shapes.add_movie(str(VIDEO),X(.8),Y(2.85),X(6.9),Y(3.88),poster_frame_image=str(F/'demo_poster.png'),mime_type='video/mp4')
 else: pic(s,'dashboard_live.png',.8,2.85,h=3.95)
 table(s,7.9,2.85,4.8,[['On the board','What to look for'],['Live check','NPU ms, forecast vs actual'],['NPU lab','One run on the Hexagon NPU'],['Injected fault','Flag at the next 15-min check'],['Assistant','Qwen3-4B on the board CPU']],[1.6,3],15,.6)
 # 11

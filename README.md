@@ -25,7 +25,7 @@ board-tested, not live. The live API is synthetic 2026 data, so accuracy claims 
 | Final report | [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) |
 | Final slides | [PPTX](reports/Final_Presentation.pptx), [PDF](reports/Final_Presentation.pdf) |
 | Figures and dashboard screenshots | [reports/figures/](reports/figures/) |
-| Demo video | `assets/` |
+| Demo video (94 s, recorded on the board) | [assets/demo.mp4](assets/demo.mp4) |
 
 ## Reproduce
 
