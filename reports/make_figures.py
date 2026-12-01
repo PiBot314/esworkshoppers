@@ -8,7 +8,7 @@ R = pathlib.Path(__file__).resolve().parent
 F = R / 'figures'
 F.mkdir(exist_ok=True)
 plt.rcParams.update({'font.size': 13, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.dpi': 150})
-GREY, BLUE, PURPLE, TEAL = '#b8bcc4', '#4c78a8', '#7030a0', '#2a9d8f'
+GREY, BLUE, PURPLE, TEAL = '#b8bcc4', '#1a1a2e', '#3a86ff', '#2a9d8f'
 
 # 1. Accuracy: STATUS.md / forecast_2025/README.md, blocked test weeks
 groups = [('best simple baseline', [.866, .654, .772, .679], GREY), ('new LSTM', [.914, .774, .841, .813], BLUE),
