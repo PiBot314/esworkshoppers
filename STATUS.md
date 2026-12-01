@@ -1,6 +1,6 @@
 # Status (start here)
 
-*Last updated 28 Nov 2026.* What is true **now**: what runs, which models exist and how good they are, what's
+*Last updated 1 Dec 2026 (frozen for submission: [final report](reports/FINAL_REPORT.md), [slides](reports/Final_Presentation.pptx)).* What is true **now**: what runs, which models exist and how good they are, what's
 decided, and what's open. History and reasoning live elsewhere (links at the end). Update this file when one of
 those changes.
 
@@ -83,7 +83,7 @@ Numbers as used in the 20 Nov discussion. ★ = recommended next; ✅ = done (ke
 | 4b ✅ | Batching (21 Nov, `b8_batch_board.py`): all 6 plants in one fused solar call, 11.5 ms vs 29.5 ms as 6 calls, board 52.7 / 46.4 dB | – |
 | 5 | Resident runner (C3) | 4a/4b |
 | 6 | E3 live evaluation rerun | 2 (current models); 7 (new) |
-| 7 | Shadow mode for the new models, then promote (B5). **Grid: running on the board since 27 Nov 22:11 IST** (`gridshadow.ts`): `grid_1h_lgbm` (detector, own limits), `grid_24h_lgbm`, `grid_1h_lgbm_npu` (NPU trees) as shadow points, with live weather. First cycle (22:15 bin): actual 488 kW, LightGBM 479.3 kW (limit 138 kW), NPU trees 479.2 kW in 2.7 ms. Replay over 16 API days (weather off): 1 h R² 0.713 vs 0.66 for the deployed LSTMs, 1.8 % flagged. **Review ~4 Dec**, then promote. Solar: item 38 | a week (grid), 38 (solar) |
+| 7 | Shadow mode for the new models, then promote (B5). **Grid: running on the board since 27 Nov 22:11 IST** (`gridshadow.ts`): `grid_1h_lgbm` (detector, own limits), `grid_24h_lgbm`, `grid_1h_lgbm_npu` (NPU trees) as shadow points, with live weather. First cycle (22:15 bin): actual 488 kW, LightGBM 479.3 kW (limit 138 kW), NPU trees 479.2 kW in 2.7 ms. Replay over 16 API days (weather off): 1 h R² 0.713 vs 0.66 for the deployed LSTMs, 1.8 % flagged. **Reviewed early, 1 Dec** (4 days, 378 bins, synthetic feed, [scores](nz_live/runs/shadow_27nov_01dec/score.txt)): 1 h R² 0.681 made 1 h ahead vs 0.653 for the deployed LSTM 15 min ahead, 12 flags (9 likely meter dropouts, 3 echoes 1 h later); 24 h weak (0.255). **Not promoted.** Solar: item 38 | a week (grid), 38 (solar) |
 | **Models** | | |
 | 8 ✅ | LightGBM trees on the NPU (21 Nov, `c2_trees_npu.py`, `c2_trees_board.sh`): **works but no point.** All ops run on the HTP; FP16 matches LightGBM (grid 1 h R² 0.9302 vs 0.9303, RMSE 0.8 kW; board = emulator exactly), W8A16 loses 0.007 R² to 8-bit leaf values. But 1.5 ms on the NPU vs **0.0035 ms** for the same trees on the board CPU (ONNX Runtime). The "~2 ms on the CPU" here before was the team's 288-booster model, not ours. Details: [forecast_2025/README.md](forecast_2025/README.md) §C2 | – |
 | 9 | Dense NPU network distilled from LightGBM. **Reopened 28 Nov as an experiment** (dropped 21 Nov on latency, which doesn't matter at one check per 15 min). NPU floor measured (`c4_npu_floor.sh`): ~0.7–0.8 ms per call (best 0.35–0.4 ms) whatever the size, 85–90 % RPC; HTP compute alone ≥ 9 µs, so no NPU network beats the CPU trees (3.5 µs) on speed. Accuracy (`f2_mlp_distill.py`, FP32, `results/f2_mlp_distill.md`): a **32×32 MLP (4.2k params) trained on LightGBM's outputs matches it on grid 1 h** (test R² 0.931 vs 0.930; API 0.750 vs 0.756); distilling beats training on the truth by ~0.01 at every size; grid 24 h trails (best 0.842 vs 0.870, level on the API). Next: NPU build (FP16 / W8A16) of the 32×32 1 h MLP and its accuracy on the board; candidate branch for item 35. Worklog: [WORKLOG_2026-11-28.md](archive/worklogs/WORKLOG_2026-11-28.md) | – |
@@ -120,6 +120,7 @@ Numbers as used in the 20 Nov discussion. ★ = recommended next; ✅ = done (ke
 | **Decisions** | | |
 | 22 ✅ | 2026 academic calendar (27 Nov): transcribed from the Spring and Monsoon 2026 almanacs into `campus_calendar.py` with the 2025 rules (2025 output unchanged); `campus_calendar_2026.csv` on the board | – |
 | 23 ✅ | Deployment design (27 Nov): see Decided | – |
+| 40 ✅ | Battery peak-shaving study (1 Dec, `g1_peak_shaving.py`, [results](forecast_2025/results/g1_peak_shaving.md)): hypothetical, offline | – |
 | 24 | Report framing | 23, 13 |
 
 **Critical path (27 Nov):** grid: 37 ✅ (deployed 22:11) → 7 (a week of shadow, to ~4 Dec) → promote. Solar: 38 → 7. Done since 21 Nov: 16, 17 (grid), 18, 22, 23, 31.
