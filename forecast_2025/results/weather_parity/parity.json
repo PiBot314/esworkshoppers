@@ -1,0 +1,94 @@
+{
+ "ts_bins": 291,
+ "python_bins": 291,
+ "common_bins": 291,
+ "columns": {
+  "fc15_shortwave_radiation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc15_direct_radiation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc15_diffuse_radiation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc15_temperature_2m": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc_cloud_cover": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc_cloud_cover_low": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc_relative_humidity_2m": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc_precipitation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "fc_wind_speed_10m": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "d1_shortwave_radiation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "d1_cloud_cover": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "d1_temperature_2m": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "d1_relative_humidity_2m": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "d1_precipitation": {
+   "compared": 288,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "anom_ghi_d1": {
+   "compared": 291,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "anom_temp_d1": {
+   "compared": 291,
+   "max_abs_diff": 2.4868995751603507e-14,
+   "nan_mismatch": 0
+  },
+  "anom_cloud_d1": {
+   "compared": 291,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  }
+ },
+ "bins_only_in_ts": [],
+ "pass": true
+}

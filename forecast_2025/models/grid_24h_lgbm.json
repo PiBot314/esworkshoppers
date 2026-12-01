@@ -125,5 +125,12 @@
    "name": "anom_cloud_d1",
    "live_source": "d1 forecast minus the 2015-2024 ERA5 normal for the day of year (normals file, static)"
   }
- ]
+ ],
+ "onnx": {
+  "file": "grid_24h_lgbm.onnx",
+  "max_abs_diff_vs_lightgbm_MW": 0.006279544317015606,
+  "rows_diff_over_1e-4_MW": 632,
+  "test_rows": 3775,
+  "note": "float32 inputs; differences are float32 threshold ties"
+ }
 }

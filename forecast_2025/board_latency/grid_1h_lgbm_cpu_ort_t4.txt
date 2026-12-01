@@ -1,0 +1,1 @@
+load_ms=14.6 runs=1000 mean_ms=0.0056 p50_ms=0.0052 p95_ms=0.0058 min_ms=0.0041

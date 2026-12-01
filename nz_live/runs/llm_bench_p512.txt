@@ -1,0 +1,26 @@
+== cpu_t6  (-dev none -ngl 0 -t 6)
+temps before: cpu-2-0-0=56 cpu-1-0-0=56 cpu-1-1-0=56 nsphvx-0=56 nsphmx-0=56 gpuss-0=55 
+| model                          |       size |     params | backend    | ngl | threads | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | ------------ | --------------: | -------------------: |
+| qwen3 4B Q4_0                  |   2.20 GiB |     4.02 B | OpenCL,HTP |   0 |       6 | none         |           pp512 |         57.32 ± 1.55 |
+| qwen3 4B Q4_0                  |   2.20 GiB |     4.02 B | OpenCL,HTP |   0 |       6 | none         |            tg64 |         12.44 ± 0.99 |
+temps after: cpu-2-0-0=91 cpu-1-0-0=80 cpu-1-1-0=78 nsphvx-0=75 nsphmx-0=72 gpuss-0=72 
+
+== cpu_t4  (-dev none -ngl 0 -t 4)
+temps before: cpu-2-0-0=58 cpu-1-0-0=58 cpu-1-1-0=58 nsphvx-0=59 nsphmx-0=59 gpuss-0=58 
+| model                          |       size |     params | backend    | ngl | threads | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | ------------ | --------------: | -------------------: |
+| qwen3 4B Q4_0                  |   2.20 GiB |     4.02 B | OpenCL,HTP |   0 |       4 | none         |           pp512 |         56.03 ± 0.56 |
+| qwen3 4B Q4_0                  |   2.20 GiB |     4.02 B | OpenCL,HTP |   0 |       4 | none         |            tg64 |         15.02 ± 0.51 |
+temps after: cpu-2-0-0=77 cpu-1-0-0=76 cpu-1-1-0=73 nsphvx-0=72 nsphmx-0=70 gpuss-0=69 
+
+== gpu  (-dev GPUOpenCL -ngl 99 -t 4)
+temps before: cpu-2-0-0=57 cpu-1-0-0=57 cpu-1-1-0=57 nsphvx-0=57 nsphmx-0=57 gpuss-0=56 
+FAILED
+temps after: 
+
+== npu  (-dev HTP0 -ngl 99 -t 4)
+temps before: 
+FAILED
+temps after: 
+

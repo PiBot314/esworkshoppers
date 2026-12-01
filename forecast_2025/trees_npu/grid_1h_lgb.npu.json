@@ -1,0 +1,136 @@
+{
+ "horizon": "1h",
+ "thresholds": "lgb",
+ "trees": 90,
+ "features": 30,
+ "internal_nodes": 5580,
+ "W2_entries": 351540,
+ "W1_entries": 167400,
+ "numpy_ref": {
+  "max_abs_pred_diff": 8.881784197001252e-16,
+  "rows_any_leaf_diff": 0.0,
+  "n": 3747
+ },
+ "lgb_test_R2": 0.9303,
+ "onnx_MB": 4.63,
+ "onnx_fp32": {
+  "max_abs_pred_diff": 0.005810752508620509,
+  "rows_any_leaf_diff": 0.0656525220176141,
+  "R2": 0.9303,
+  "ms_per_row_x86_ort": 0.064
+ },
+ "emulator": {
+  "test_rows": 3747,
+  "cal_rows": 500,
+  "w8a16_pertensor": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Convert": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "ok",
+   "rows_any_leaf_changed": 0.2039,
+   "trees_changed_per_row_mean": 0.402,
+   "trees_changed_per_row_max": 12,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.02974,
+   "pred_rmse_vs_lgb_MW": 0.00973,
+   "R2_npu_pred": 0.9239,
+   "R2_npu_leaves_host_sum": 0.9303,
+   "R2_lgb_same_rows": 0.9303,
+   "rows_any_leaf_changed_nan_rows": 0.1774
+  },
+  "w8a16_perrow": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Convert": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "failed",
+   "conv_w8a16_perrow.log": [
+    "SystemError: <built-in function __import__> returned a result with an exception set",
+    "AttributeError: _ARRAY_API not found",
+    "ImportError: numpy.core.multiarray failed to import",
+    "SystemError: <built-in function __import__> returned a result with an exception set",
+    "`overwrite_input_shapes` and/or `test_input_shapes` instead. An error will be "
+   ],
+   "run_w8a16_perrow.log": [
+    "    86.7ms [ ERROR ]  <E> \"MatMul_1\" generated: could not create op",
+    "    86.7ms [ ERROR ]  <E> RouterX86 graph prepare failed 18",
+    "    86.7ms [ ERROR ]  <E> Failed to finalize graph (id: 1) with err 1002",
+    "    86.7ms [ ERROR ] Finalize Graph for Idx = 0 failed with error = 1002",
+    "    86.7ms [ ERROR ] Encountered error 1 while finalizing graphs."
+   ]
+  },
+  "fp16": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Cast": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "ok",
+   "rows_any_leaf_changed": 0.1414,
+   "trees_changed_per_row_mean": 0.254,
+   "trees_changed_per_row_max": 12,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.01764,
+   "pred_rmse_vs_lgb_MW": 0.00078,
+   "R2_npu_pred": 0.9302,
+   "R2_npu_leaves_host_sum": 0.9302,
+   "R2_lgb_same_rows": 0.9303,
+   "rows_any_leaf_changed_nan_rows": 0.2385
+  },
+  "stdout": [
+   "== w8a16_pertensor",
+   "w8a16_pertensor ran 184598 ms",
+   "== w8a16_perrow",
+   "w8a16_perrow RUN FAILED",
+   "",
+   "    86.7ms [ ERROR ] Finalize Graph for Idx = 0 failed with error = 1002",
+   "    86.7ms [ ERROR ] Encountered error 1 while finalizing graphs.",
+   "Graph Finalize failure",
+   "",
+   "== fp16",
+   "fp16 ran 743709 ms"
+  ]
+ },
+ "board": {
+  "fp16": {
+   "status": "ok",
+   "rows_any_leaf_changed": 0.1414,
+   "trees_changed_per_row_mean": 0.254,
+   "trees_changed_per_row_max": 12,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.01764,
+   "pred_rmse_vs_lgb_MW": 0.00078,
+   "R2_npu_pred": 0.9302,
+   "R2_npu_leaves_host_sum": 0.9302,
+   "R2_lgb_same_rows": 0.9303,
+   "rows_any_leaf_changed_nan_rows": 0.2385,
+   "pred_max_abs_diff_vs_emulator_MW": 0.0
+  },
+  "w8a16_pertensor": {
+   "status": "ok",
+   "rows_any_leaf_changed": 0.0875,
+   "trees_changed_per_row_mean": 0.15,
+   "trees_changed_per_row_max": 7,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.02897,
+   "pred_rmse_vs_lgb_MW": 0.00993,
+   "R2_npu_pred": 0.9236,
+   "R2_npu_leaves_host_sum": 0.9303,
+   "R2_lgb_same_rows": 0.9303,
+   "rows_any_leaf_changed_nan_rows": 0.1896,
+   "pred_max_abs_diff_vs_emulator_MW": 0.01278
+  }
+ }
+}

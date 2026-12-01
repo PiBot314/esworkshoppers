@@ -1,0 +1,100 @@
+{
+ "horizon": "15min",
+ "H": 1,
+ "rounds": 119,
+ "test_R2_blocked": 0.9722,
+ "units": "MW (SB00 gd_power)",
+ "features": [
+  {
+   "name": "y_t"
+  },
+  {
+   "name": "y_t1"
+  },
+  {
+   "name": "y_t2"
+  },
+  {
+   "name": "y_t4"
+  },
+  {
+   "name": "y_mean1h"
+  },
+  {
+   "name": "y_mean24h"
+  },
+  {
+   "name": "y_yday"
+  },
+  {
+   "name": "y_week"
+  },
+  {
+   "name": "hod_sin"
+  },
+  {
+   "name": "hod_cos"
+  },
+  {
+   "name": "dow_sin"
+  },
+  {
+   "name": "dow_cos"
+  },
+  {
+   "name": "doy_sin"
+  },
+  {
+   "name": "doy_cos"
+  },
+  {
+   "name": "is_weekend"
+  },
+  {
+   "name": "in_session"
+  },
+  {
+   "name": "holiday"
+  },
+  {
+   "name": "exam"
+  },
+  {
+   "name": "event"
+  },
+  {
+   "name": "cs_T"
+  },
+  {
+   "name": "zen_T"
+  },
+  {
+   "name": "fc15_shortwave_radiation"
+  },
+  {
+   "name": "fc15_direct_radiation"
+  },
+  {
+   "name": "fc15_diffuse_radiation"
+  },
+  {
+   "name": "fc15_temperature_2m"
+  },
+  {
+   "name": "fc_cloud_cover"
+  },
+  {
+   "name": "fc_cloud_cover_low"
+  },
+  {
+   "name": "fc_relative_humidity_2m"
+  },
+  {
+   "name": "fc_precipitation"
+  },
+  {
+   "name": "fc_wind_speed_10m"
+  }
+ ],
+ "made_by": "d1_detector_api.py (item 31; a detector candidate, not a deployed forecaster)"
+}

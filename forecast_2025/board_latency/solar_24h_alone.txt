@@ -1,0 +1,79 @@
+Input Log File Location: solar_24h_alone/lat/qnn-profiling-data_0.log
+Log File Created: Sat Nov 21 11:04:47 2026
+Time Scale: 1e-06
+Epoch Timestamp: 1795259087596644 Steady Clock Timestamp: 98018056616
+Generated using: 
+qnn-profile-viewer: v2.47.0.260601114230
+qnn-net-run: v2.47.0.260601114230
+Backend: v2.47.0.260601114230
+
+Qnn Init/Prepare/Finalize/De-Init/Execute/Lib-Load Statistics:
+------------------------------------------------------------
+Init Stats:
+-----------
+    NetRun: 1126500 us
+
+Compose Graphs Stats:
+--------------
+    NetRun: 168279 us
+
+Finalize Stats:
+---------------
+Graph 0 (solar_24h_alone):
+    NetRun: 958086 us
+    Backend (RPC (finalize) time): 11244 us
+    Backend (QNN accelerator (finalize) time): 10714 us
+    Backend (Accelerator (finalize) time): 10565 us
+    Backend (QNN (finalize) time): 958061 us
+
+De-Init Stats:
+--------------
+    NetRun: 75789 us
+    Backend (RPC (deinit) time): 5118 us
+    Backend (QNN Accelerator (deinit) time): 3958 us
+    Backend (Accelerator (deinit) time): 3845 us
+    Backend (QNN (deinit) time): 75772 us
+
+Execute Stats (Overall):
+------------------------
+    NetRun IPS (includes IO and misc. time): 232.4916 inf/sec 
+
+Execute Stats (Average):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (solar_24h_alone):
+    NetRun: 3878 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 3758 us
+    Backend (QNN accelerator (execute) time): 2789 us
+    Backend (Accelerator (execute) time): 2635 us
+    Backend (Accelerator (execute excluding wait) time): 2491 us
+    Backend (QNN (execute) time): 3855 us
+
+Execute Stats (Min):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (solar_24h_alone):
+    NetRun: 3397 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 3297 us
+    Backend (QNN accelerator (execute) time): 2495 us
+    Backend (Accelerator (execute) time): 2398 us
+    Backend (Accelerator (execute excluding wait) time): 2303 us
+    Backend (QNN (execute) time): 3379 us
+
+Execute Stats (Max):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (solar_24h_alone):
+    NetRun: 6119 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 5980 us
+    Backend (QNN accelerator (execute) time): 2729 us
+    Backend (Accelerator (execute) time): 2592 us
+    Backend (Accelerator (execute excluding wait) time): 2465 us
+    Backend (QNN (execute) time): 6091 us
+

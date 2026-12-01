@@ -13,6 +13,9 @@ Fixes the issues found after B2/B3 (reports/WRITEUP_2026-11-20.md):
     target day) and by load regime (grid: weekday working hours, calendar days).
 
   python3 forecast_2025/e1_compare.py            -> results/e1_compare.{json,md}, results/e1_rows_<family>_<h>.parquet
+  python3 forecast_2025/e1_compare.py --first-step   (STATUS item 11, 21 Nov) the same, scored at the FIRST step
+      (+15 min, the step the live anomaly rule checks) instead of the last: each model's first output; LightGBM
+      trained for +15 min; same origins -> results/e1_first_step.{json,md}, results/e1fs_rows_<family>_<h>.parquet
 """
 import json, sys, time
 from pathlib import Path
@@ -43,6 +46,18 @@ DEPLOYED = {   # registry id -> (FP32 ONNX, meta.json); the same files the live 
 }
 CLEAN_WEEKS = [("2025-10-08", "2025-10-15"), ("2025-10-29", "2025-11-05"), ("2025-12-24", "2025-12-31")]
 WEATHER_P, WEATHER_C = {"ghi_obs", "temp_obs"}, {"ghi_fc", "cloud_fc", "temp_fc", "rh_fc"}
+FIRST = False                       # --first-step: score step 0 (+15 min) instead of the last step
+
+
+def col():
+    return 0 if FIRST else -1
+
+
+def ahead(H):
+    """Bins from origin to the scored target."""
+    return 1 if FIRST else H
+
+
 SEASON = {12: "winter", 1: "winter", 2: "winter", 3: "summer", 4: "summer", 5: "summer", 6: "monsoon",
           7: "monsoon", 8: "monsoon", 9: "monsoon", 10: "post-monsoon", 11: "post-monsoon"}
 
@@ -72,7 +87,7 @@ def run_onnx(path, W, t, bs=4096):
     for i in range(0, len(t), bs):
         past, fut, oh, _, _ = W.batch(t[i:i + bs])
         o.append(sess.run(None, {"past": past.cpu().numpy(), "future": fut.cpu().numpy(),
-                                 "node": oh.cpu().numpy()})[0][:, -1])
+                                 "node": oh.cpu().numpy()})[0][:, col()])
     return np.concatenate(o)
 
 
@@ -81,7 +96,10 @@ def lstm_models(family, hname):
     out = []
     for d, pre in ((HERE / "models", ""), (HERE / "models" / "v1_grid_noweek", "v1 (no week) ")):
         for j in sorted(d.glob(f"{family}_{hname}_*.json")):
-            out.append((f"LSTM {pre}{json.load(open(j))['variant']}", j.with_suffix(".onnx"), json.load(open(j))))
+            mj = json.load(open(j))
+            if "variant" not in mj:              # e.g. grid_<h>_lgbm.json (LightGBM export), not an LSTM
+                continue
+            out.append((f"LSTM {pre}{mj['variant']}", j.with_suffix(".onnx"), mj))
     return out
 
 
@@ -136,7 +154,7 @@ def deployed_preds(hname, H, index, origins):
         for i, t in enumerate(origins):
             x = X[t - 95:t + 1]
             if t >= 95 and np.isfinite(x).all():
-                P[i] = sess.run(None, {inp: x[None]})[0].reshape(H, 3)[-1] * caps
+                P[i] = sess.run(None, {inp: x[None]})[0].reshape(H, 3)[col()] * caps
         out[name] = P
         log(f"    {name}: {np.isfinite(P[:, 0]).sum():,} origins ({time.time() - t0:.0f}s)")
     return out
@@ -205,15 +223,16 @@ def family_rows(df, family, hname):
     N = len(df)
     tn = t.cpu().numpy()
     node, loc = tn // N, tn % N
-    rows = pd.DataFrame({"origin": df.index[loc], "T": df.index[loc + H], "node": node,
-                         "y": W.Y[t + H].cpu().numpy(), "day": W.D[t + H].cpu().numpy()})
+    K = ahead(H)
+    rows = pd.DataFrame({"origin": df.index[loc], "T": df.index[loc + K], "node": node,
+                         "y": W.Y[t + K].cpu().numpy(), "day": W.D[t + K].cpu().numpy()})
     for b, p in B.baseline_preds(W, t, H, family).items():
-        rows[f"baseline {b}"] = p[:, -1]
+        rows[f"baseline {b}"] = p[:, col()]
     for label, path, mj in lstm_models(family, hname):
         Wm = windows_for_model(ser, names_p, names_c, mj, H, n_nodes)
         rows[label] = run_onnx(path, Wm, t)
         log(f"    {label}")
-    lg = lgbm(df, family, H)
+    lg = lgbm(df, family, K)
     key = pd.MultiIndex.from_arrays([rows["origin"], rows["node"]])
     for c in lg.columns:
         rows[c] = lg[c].reindex(key).to_numpy()
@@ -240,16 +259,17 @@ def solar_total_rows(df, hname):
     tot = Y.sum(1)                                          # NaN if any plant missing
     split = df["split_blocked"].to_numpy()
     cs = df["ghi_clearsky"].to_numpy()
+    K = ahead(H)
     t = np.arange(95, N - H)
-    keep = (split[t] == "test") & (split[t + H] == "test") & np.isfinite(tot[t]) & np.isfinite(tot[t + H]) & (cs[t + H] > 0)
+    keep = (split[t] == "test") & (split[t + H] == "test") & np.isfinite(tot[t]) & np.isfinite(tot[t + K]) & (cs[t + K] > 0)
     t = t[keep]
-    rows = pd.DataFrame({"origin": df.index[t], "T": df.index[t + H], "y": tot[t + H] / 1e3})   # kW
+    rows = pd.DataFrame({"origin": df.index[t], "T": df.index[t + K], "y": tot[t + K] / 1e3})   # kW
     rows["baseline persistence"] = tot[t] / 1e3
-    yd = tot[t + H - 96]
+    yd = tot[t + K - 96]
     rows["baseline same_time_yesterday"] = np.where(np.isfinite(yd), yd, tot[t]) / 1e3
     W = B.Windows(ser, H, len(B.PLANTS))
     tg = torch.tensor(np.concatenate([t + k * N for k in range(len(B.PLANTS))]), device=B.DEV)
-    bp = B.baseline_preds(W, tg, H, "solar")["csi_persistence"][:, -1].reshape(len(B.PLANTS), -1)
+    bp = B.baseline_preds(W, tg, H, "solar")["csi_persistence"][:, col()].reshape(len(B.PLANTS), -1)
     rows["baseline csi_persistence"] = (bp.T * caps).sum(1) / 1e3
     for label, path, mj in lstm_models("solar", hname):
         if "+pre" in mj["variant"]:
@@ -318,21 +338,26 @@ def main():
                 r["by_regime"] = breakdown(rows, methods, ref, "regime")
                 r["MAE_kW"] = {m: round(float(np.mean(np.abs(rows["y"] - rows[m])) * 1000), 1) for m in methods}
             res[f"{family}_{hname}"] = r
-            rows.to_parquet(OUT / f"e1_rows_{family}_{hname}.parquet")
-            json.dump(res, open(OUT / "e1_compare.json", "w"), indent=1)
+            rows.to_parquet(OUT / f"{ROWS}_{family}_{hname}.parquet")
+            json.dump(res, open(OUT / f"{NAME}.json", "w"), indent=1)
         log(f"[solar total {hname}] vs deployed")
         rows = solar_total_rows(df, hname)
         r, rows, *_ = summarize(rows, "solar_total", hname, "campus solar total, kW, all days")
         res[f"solar_total_{hname}"] = r
-        rows.to_parquet(OUT / f"e1_rows_solar_total_{hname}.parquet")
-        json.dump(res, open(OUT / "e1_compare.json", "w"), indent=1)
+        rows.to_parquet(OUT / f"{ROWS}_solar_total_{hname}.parquet")
+        json.dump(res, open(OUT / f"{NAME}.json", "w"), indent=1)
     report(res)
 
 
 def report(res):
     f3 = lambda x: f"{x:.3f}"
-    lines = ["# E1: all methods on identical test rows (20 Nov)", "",
-             "Built by [e1_compare.py](../e1_compare.py). R² at the horizon (last step). 95 % intervals: day-block "
+    title = ("# E1 at the first step (+15 min): all methods on identical test rows (21 Nov)" if FIRST else
+             "# E1: all methods on identical test rows (20 Nov)")
+    step = ("R² at the FIRST step (+15 min, the step the live anomaly rule checks): each model's first output, "
+            "LightGBM trained for +15 min, same origins as E1; '1h' / '24h' = which models (by horizon) are scored. "
+            if FIRST else "R² at the horizon (last step). ")
+    lines = [title, "",
+             "Built by [e1_compare.py](../e1_compare.py). " + step + "95 % intervals: day-block "
              "bootstrap over test days (2000 resamples). *Clean weeks* = the 3 test weeks the deployed models' weights "
              "never saw (8–15 Oct, 29 Oct–5 Nov, 24–31 Dec). Seeds: the ONNX models are seed 0; seed spread is in "
              "b3_results.md.", ""]
@@ -372,12 +397,14 @@ def report(res):
         if "MAE_kW" in r:
             lines += ["", "MAE (kW): " + ", ".join(f"{m} {v:.0f}" for m, v in sorted(r["MAE_kW"].items(), key=lambda kv: kv[1])[:8])]
         lines.append("")
-    (OUT / "e1_compare.md").write_text("\n".join(lines))
-    log("saved results/e1_compare.{json,md}")
+    (OUT / f"{NAME}.md").write_text("\n".join(lines))
+    log(f"saved results/{NAME}.{{json,md}}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--report":
-        report(json.load(open(OUT / "e1_compare.json")))
+    FIRST = "--first-step" in sys.argv
+    NAME, ROWS = ("e1_first_step", "e1fs_rows") if FIRST else ("e1_compare", "e1_rows")
+    if "--report" in sys.argv:
+        report(json.load(open(OUT / f"{NAME}.json")))
     else:
         main()

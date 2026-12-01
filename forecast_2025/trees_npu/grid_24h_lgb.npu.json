@@ -1,0 +1,106 @@
+{
+ "horizon": "24h",
+ "thresholds": "lgb",
+ "trees": 253,
+ "features": 29,
+ "internal_nodes": 15686,
+ "W2_entries": 988218,
+ "W1_entries": 454894,
+ "numpy_ref": {
+  "max_abs_pred_diff": 1.4432899320127035e-15,
+  "rows_any_leaf_diff": 0.0,
+  "n": 3775
+ },
+ "lgb_test_R2": 0.87,
+ "onnx_MB": 22.8,
+ "onnx_fp32": {
+  "max_abs_pred_diff": 0.006279013291397129,
+  "rows_any_leaf_diff": 0.10675496688741722,
+  "R2": 0.87,
+  "ms_per_row_x86_ort": 0.237
+ },
+ "emulator": {
+  "test_rows": 3775,
+  "cal_rows": 500,
+  "w8a16_pertensor": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Convert": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "ok",
+   "rows_any_leaf_changed": 0.467,
+   "trees_changed_per_row_mean": 1.058,
+   "trees_changed_per_row_max": 12,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.03037,
+   "pred_rmse_vs_lgb_MW": 0.01015,
+   "R2_npu_pred": 0.8631,
+   "R2_npu_leaves_host_sum": 0.8698,
+   "R2_lgb_same_rows": 0.87,
+   "rows_any_leaf_changed_nan_rows": 0.4169
+  },
+  "w8a16_perrow": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Convert": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "failed",
+   "conv_w8a16_perrow.log": [
+    "SystemError: <built-in function __import__> returned a result with an exception set",
+    "AttributeError: _ARRAY_API not found",
+    "ImportError: numpy.core.multiarray failed to import",
+    "SystemError: <built-in function __import__> returned a result with an exception set",
+    "`overwrite_input_shapes` and/or `test_input_shapes` instead. An error will be "
+   ],
+   "run_w8a16_perrow.log": [
+    "   268.4ms [ ERROR ]  <E> \"MatMul_1\" generated: could not create op",
+    "   268.4ms [ ERROR ]  <E> RouterX86 graph prepare failed 18",
+    "   268.4ms [ ERROR ]  <E> Failed to finalize graph (id: 1) with err 1002",
+    "   268.4ms [ ERROR ] Finalize Graph for Idx = 0 failed with error = 1002",
+    "   268.4ms [ ERROR ] Encountered error 1 while finalizing graphs."
+   ]
+  },
+  "fp16": {
+   "ops": {
+    "FullyConnected": 3,
+    "ElementWiseBinary": 6,
+    "Cast": 2,
+    "Reshape": 2,
+    "MatMul": 1,
+    "ReduceSum": 1
+   },
+   "status": "ok",
+   "rows_any_leaf_changed": 0.3216,
+   "trees_changed_per_row_mean": 0.61,
+   "trees_changed_per_row_max": 21,
+   "trees_not_exactly_one_leaf": 0.0,
+   "pred_max_abs_diff_vs_lgb_MW": 0.01251,
+   "pred_rmse_vs_lgb_MW": 0.00085,
+   "R2_npu_pred": 0.8699,
+   "R2_npu_leaves_host_sum": 0.8699,
+   "R2_lgb_same_rows": 0.87,
+   "rows_any_leaf_changed_nan_rows": 0.2616
+  },
+  "stdout": [
+   "== w8a16_pertensor",
+   "w8a16_pertensor ran 992951 ms",
+   "== w8a16_perrow",
+   "w8a16_perrow RUN FAILED",
+   "",
+   "   268.4ms [ ERROR ] Finalize Graph for Idx = 0 failed with error = 1002",
+   "   268.4ms [ ERROR ] Encountered error 1 while finalizing graphs.",
+   "Graph Finalize failure",
+   "",
+   "== fp16",
+   "fp16 ran 2573028 ms"
+  ]
+ }
+}

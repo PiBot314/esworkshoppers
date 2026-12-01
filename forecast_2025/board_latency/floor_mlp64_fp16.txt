@@ -1,0 +1,79 @@
+Input Log File Location: floor_mlp64_fp16/lat/qnn-profiling-data_0.log
+Log File Created: Sat Nov 28 02:15:28 2026
+Time Scale: 1e-06
+Epoch Timestamp: 1795832128032154 Steady Clock Timestamp: 52390001878
+Generated using: 
+qnn-profile-viewer: v2.47.0.260601114230
+qnn-net-run: v2.47.0.260601114230
+Backend: v2.47.0.260601114230
+
+Qnn Init/Prepare/Finalize/De-Init/Execute/Lib-Load Statistics:
+------------------------------------------------------------
+Init Stats:
+-----------
+    NetRun: 166870 us
+
+Compose Graphs Stats:
+--------------
+    NetRun: 154164 us
+
+Finalize Stats:
+---------------
+Graph 0 (floor_mlp64_fp16):
+    NetRun: 12571 us
+    Backend (RPC (finalize) time): 4362 us
+    Backend (QNN accelerator (finalize) time): 2652 us
+    Backend (Accelerator (finalize) time): 2492 us
+    Backend (QNN (finalize) time): 12560 us
+
+De-Init Stats:
+--------------
+    NetRun: 15243 us
+    Backend (RPC (deinit) time): 4658 us
+    Backend (QNN Accelerator (deinit) time): 3722 us
+    Backend (Accelerator (deinit) time): 3613 us
+    Backend (QNN (deinit) time): 15116 us
+
+Execute Stats (Overall):
+------------------------
+    NetRun IPS (includes IO and misc. time): 880.5615 inf/sec 
+
+Execute Stats (Average):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_mlp64_fp16):
+    NetRun: 812 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 681 us
+    Backend (QNN accelerator (execute) time): 119 us
+    Backend (Accelerator (execute) time): 65 us
+    Backend (Accelerator (execute excluding wait) time): 12 us
+    Backend (QNN (execute) time): 787 us
+
+Execute Stats (Min):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_mlp64_fp16):
+    NetRun: 368 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 362 us
+    Backend (QNN accelerator (execute) time): 110 us
+    Backend (Accelerator (execute) time): 65 us
+    Backend (Accelerator (execute excluding wait) time): 16 us
+    Backend (QNN (execute) time): 367 us
+
+Execute Stats (Max):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_mlp64_fp16):
+    NetRun: 2298 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 2267 us
+    Backend (QNN accelerator (execute) time): 1882 us
+    Backend (Accelerator (execute) time): 1807 us
+    Backend (Accelerator (execute excluding wait) time): 46 us
+    Backend (QNN (execute) time): 2294 us
+

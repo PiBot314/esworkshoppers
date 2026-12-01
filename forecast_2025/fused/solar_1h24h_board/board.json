@@ -1,0 +1,17 @@
+{
+ "windows": 50,
+ "models": [
+  "models/solar_1h_forecast.onnx",
+  "models/solar_24h_forecast.onnx"
+ ],
+ "sqnr_vs_fp32_db": [
+  52.92,
+  46.44
+ ],
+ "sqnr_vs_emulator_db": [
+  72.54,
+  72.28
+ ],
+ "pass_44dB": true,
+ "run_log_tail": "1h24h/test/future_0_0045.raw\nnode_0 -> solar_1h24h/test/node_0_0045.raw\npast_1 -> solar_1h24h/test/past_1_0045.raw\nfuture_1 -> solar_1h24h/test/future_1_0045.raw\nnode_1 -> solar_1h24h/test/node_1_0045.raw\npast_0 -> solar_1h24h/test/past_0_0046.raw\nfuture_0 -> solar_1h24h/test/future_0_0046.raw\nnode_0 -> solar_1h24h/test/node_0_0046.raw\npast_1 -> solar_1h24h/test/past_1_0046.raw\nfuture_1 -> solar_1h24h/test/future_1_0046.raw\nnode_1 -> solar_1h24h/test/node_1_0046.raw\npast_0 -> solar_1h24h/test/past_0_0047.raw\nfuture_0 -> solar_1h24h/test/future_0_0047.raw\nnode_0 -> solar_1h24h/test/node_0_0047.raw\npast_1 -> solar_1h24h/test/past_1_0047.raw\nfuture_1 -> solar_1h24h/test/future_1_0047.raw\nnode_1 -> solar_1h24h/test/node_1_0047.raw\npast_0 -> solar_1h24h/test/past_0_0048.raw\nfuture_0 -> solar_1h24h/test/future_0_0048.raw\nnode_0 -> solar_1h24h/test/node_0_0048.raw\npast_1 -> solar_1h24h/test/past_1_0048.raw\nfuture_1 -> solar_1h24h/test/future_1_0048.raw\nnode_1 -> solar_1h24h/test/node_1_0048.raw\npast_0 -> solar_1h24h/test/past_0_0049.raw\nfuture_0 -> solar_1h24h/test/future_0_0049.raw\nnode_0 -> solar_1h24h/test/node_0_0049.raw\npast_1 -> solar_1h24h/test/past_1_0049.raw\nfuture_1 -> solar_1h24h/test/future_1_0049.raw\nnode_1 -> solar_1h24h/test/node_1_0049.raw\nComposing Graphs\nLIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.\nFinalizing Graphs\nExecuting Graphs\nFinished Executing Graphs\n"
+}

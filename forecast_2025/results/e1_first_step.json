@@ -1,0 +1,3380 @@
+{
+ "solar_1h": {
+  "kind": "solar per kWp, ok days",
+  "best_baseline": "baseline csi_persistence",
+  "best_deployed": null,
+  "all_test_weeks": {
+   "days": 55,
+   "rows": 14044,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8624,
+     "ci95": [
+      0.8238,
+      0.8949
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.6725,
+     "ci95": [
+      0.5842,
+      0.7543
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8769,
+     "ci95": [
+      0.8388,
+      0.9094
+     ]
+    },
+    "LSTM forecast+pre": {
+     "point": 0.8931,
+     "ci95": [
+      0.8621,
+      0.9199
+     ]
+    },
+    "LSTM forecast+pre_unguided": {
+     "point": 0.8911,
+     "ci95": [
+      0.8589,
+      0.9181
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8991,
+     "ci95": [
+      0.8681,
+      0.9246
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8982,
+     "ci95": [
+      0.8678,
+      0.9242
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.9013,
+     "ci95": [
+      0.8726,
+      0.9253
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9016,
+     "ci95": [
+      0.8727,
+      0.9262
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0009,
+     "ci95": [
+      -0.0027,
+      0.0045
+     ],
+     "p_le_0": 0.32
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": 0.0004,
+     "ci95": [
+      -0.0019,
+      0.0026
+     ],
+     "p_le_0": 0.369
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.0026,
+     "ci95": [
+      -0.0063,
+      0.0007
+     ],
+     "p_le_0": 0.94
+    },
+    "LSTM forecast  \u2212  LSTM forecast+pre": {
+     "point": 0.006,
+     "ci95": [
+      0.0028,
+      0.0094
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast+pre  \u2212  LSTM forecast+pre_unguided": {
+     "point": 0.002,
+     "ci95": [
+      -0.0012,
+      0.0058
+     ],
+     "p_le_0": 0.131
+    },
+    "LightGBM forecast  \u2212  baseline csi_persistence": {
+     "point": 0.0247,
+     "ci95": [
+      0.0147,
+      0.0369
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": 0.0221,
+     "ci95": [
+      0.0133,
+      0.0331
+     ],
+     "p_le_0": 0.0
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 4334,
+    "days": 14,
+    "baseline persistence": {
+     "skill": -0.047,
+     "nMAE": 0.259
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.821,
+     "nMAE": 0.462
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.239
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.16,
+     "nMAE": 0.237
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.137,
+     "nMAE": 0.242
+    },
+    "LSTM forecast": {
+     "skill": 0.213,
+     "nMAE": 0.226
+    },
+    "LSTM noweather": {
+     "skill": 0.191,
+     "nMAE": 0.237
+    },
+    "LightGBM noweather": {
+     "skill": 0.204,
+     "nMAE": 0.228
+    },
+    "LightGBM forecast": {
+     "skill": 0.201,
+     "nMAE": 0.227
+    }
+   },
+   "post-monsoon": {
+    "n": 3509,
+    "days": 13,
+    "baseline persistence": {
+     "skill": -0.068,
+     "nMAE": 0.236
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.519,
+     "nMAE": 0.389
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.209
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.142,
+     "nMAE": 0.212
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.113,
+     "nMAE": 0.218
+    },
+    "LSTM forecast": {
+     "skill": 0.176,
+     "nMAE": 0.21
+    },
+    "LSTM noweather": {
+     "skill": 0.169,
+     "nMAE": 0.211
+    },
+    "LightGBM noweather": {
+     "skill": 0.214,
+     "nMAE": 0.204
+    },
+    "LightGBM forecast": {
+     "skill": 0.216,
+     "nMAE": 0.203
+    }
+   },
+   "summer": {
+    "n": 2710,
+    "days": 11,
+    "baseline persistence": {
+     "skill": -0.314,
+     "nMAE": 0.106
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.726,
+     "nMAE": 0.113
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.064
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.044,
+     "nMAE": 0.069
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.044,
+     "nMAE": 0.081
+    },
+    "LSTM forecast": {
+     "skill": 0.098,
+     "nMAE": 0.069
+    },
+    "LSTM noweather": {
+     "skill": 0.121,
+     "nMAE": 0.067
+    },
+    "LightGBM noweather": {
+     "skill": 0.103,
+     "nMAE": 0.071
+    },
+    "LightGBM forecast": {
+     "skill": 0.118,
+     "nMAE": 0.068
+    }
+   },
+   "winter": {
+    "n": 3491,
+    "days": 17,
+    "baseline persistence": {
+     "skill": -2.147,
+     "nMAE": 0.084
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.793,
+     "nMAE": 0.057
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.034
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.337,
+     "nMAE": 0.049
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.073,
+     "nMAE": 0.038
+    },
+    "LSTM forecast": {
+     "skill": 0.012,
+     "nMAE": 0.038
+    },
+    "LSTM noweather": {
+     "skill": 0.203,
+     "nMAE": 0.031
+    },
+    "LightGBM noweather": {
+     "skill": 0.107,
+     "nMAE": 0.034
+    },
+    "LightGBM forecast": {
+     "skill": 0.24,
+     "nMAE": 0.031
+    }
+   }
+  },
+  "sky_thresholds_clearness": [
+   0.734,
+   0.952
+  ],
+  "by_sky": {
+   "1 cloudy": {
+    "n": 4645,
+    "days": 23,
+    "baseline persistence": {
+     "skill": -0.041,
+     "nMAE": 0.279
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.741,
+     "nMAE": 0.528
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.26
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.155,
+     "nMAE": 0.267
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.105,
+     "nMAE": 0.277
+    },
+    "LSTM forecast": {
+     "skill": 0.184,
+     "nMAE": 0.26
+    },
+    "LSTM noweather": {
+     "skill": 0.186,
+     "nMAE": 0.268
+    },
+    "LightGBM noweather": {
+     "skill": 0.217,
+     "nMAE": 0.253
+    },
+    "LightGBM forecast": {
+     "skill": 0.22,
+     "nMAE": 0.252
+    }
+   },
+   "2 mixed": {
+    "n": 4710,
+    "days": 31,
+    "baseline persistence": {
+     "skill": -0.117,
+     "nMAE": 0.172
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.211,
+     "nMAE": 0.213
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.137
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.112,
+     "nMAE": 0.141
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.142,
+     "nMAE": 0.138
+    },
+    "LSTM forecast": {
+     "skill": 0.169,
+     "nMAE": 0.135
+    },
+    "LSTM noweather": {
+     "skill": 0.158,
+     "nMAE": 0.132
+    },
+    "LightGBM noweather": {
+     "skill": 0.19,
+     "nMAE": 0.13
+    },
+    "LightGBM forecast": {
+     "skill": 0.178,
+     "nMAE": 0.13
+    }
+   },
+   "3 clear": {
+    "n": 4689,
+    "days": 29,
+    "baseline persistence": {
+     "skill": -0.422,
+     "nMAE": 0.102
+    },
+    "baseline same_time_yesterday": {
+     "skill": -2.727,
+     "nMAE": 0.121
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.057
+    },
+    "LSTM forecast+pre": {
+     "skill": 0.1,
+     "nMAE": 0.064
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": 0.075,
+     "nMAE": 0.066
+    },
+    "LSTM forecast": {
+     "skill": 0.198,
+     "nMAE": 0.059
+    },
+    "LSTM noweather": {
+     "skill": 0.167,
+     "nMAE": 0.057
+    },
+    "LightGBM noweather": {
+     "skill": 0.148,
+     "nMAE": 0.062
+    },
+    "LightGBM forecast": {
+     "skill": 0.195,
+     "nMAE": 0.058
+    }
+   }
+  }
+ },
+ "grid_1h": {
+  "kind": "grid SB00, MW",
+  "best_baseline": "baseline persistence",
+  "best_deployed": "deployed all_sensors_1h (live default)",
+  "all_test_weeks": {
+   "days": 46,
+   "rows": 3998,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.9669,
+     "ci95": [
+      0.9572,
+      0.9733
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.5243,
+     "ci95": [
+      0.3202,
+      0.6953
+     ]
+    },
+    "baseline same_time_last_week": {
+     "point": 0.6604,
+     "ci95": [
+      0.473,
+      0.7874
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.9486,
+     "ci95": [
+      0.9353,
+      0.9572
+     ]
+    },
+    "LSTM forecast_skip": {
+     "point": 0.9502,
+     "ci95": [
+      0.9361,
+      0.9593
+     ]
+    },
+    "LSTM forecast_unguided": {
+     "point": 0.9268,
+     "ci95": [
+      0.9063,
+      0.9398
+     ]
+    },
+    "LSTM forecast_unguided_skip": {
+     "point": 0.9153,
+     "ci95": [
+      0.8788,
+      0.9382
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.936,
+     "ci95": [
+      0.9185,
+      0.9469
+     ]
+    },
+    "LSTM noweather_skip": {
+     "point": 0.9452,
+     "ci95": [
+      0.9307,
+      0.9546
+     ]
+    },
+    "LSTM v1 (no week) forecast": {
+     "point": 0.9401,
+     "ci95": [
+      0.9233,
+      0.951
+     ]
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "point": 0.9249,
+     "ci95": [
+      0.8975,
+      0.9427
+     ]
+    },
+    "LSTM v1 (no week) noweather": {
+     "point": 0.9447,
+     "ci95": [
+      0.9288,
+      0.9548
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.9719,
+     "ci95": [
+      0.9634,
+      0.9774
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9718,
+     "ci95": [
+      0.9633,
+      0.9774
+     ]
+    },
+    "deployed all_sensors_1h (live default)": {
+     "point": 0.9098,
+     "ci95": [
+      0.8807,
+      0.9273
+     ]
+    },
+    "deployed baseline_h4": {
+     "point": 0.8474,
+     "ci95": [
+      0.8012,
+      0.8767
+     ]
+    },
+    "deployed guided_h4": {
+     "point": 0.8622,
+     "ci95": [
+      0.8169,
+      0.8909
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0126,
+     "ci95": [
+      0.0079,
+      0.0191
+     ],
+     "p_le_0": 0.0
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": -0.0001,
+     "ci95": [
+      -0.0008,
+      0.0005
+     ],
+     "p_le_0": 0.64
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.0232,
+     "ci95": [
+      -0.0301,
+      -0.0184
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM forecast_unguided": {
+     "point": 0.0218,
+     "ci95": [
+      0.0153,
+      0.0308
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast_skip  \u2212  LSTM forecast": {
+     "point": 0.0016,
+     "ci95": [
+      -0.003,
+      0.0059
+     ],
+     "p_le_0": 0.216
+    },
+    "LSTM forecast  \u2212  LSTM v1 (no week) forecast": {
+     "point": 0.0084,
+     "ci95": [
+      0.0041,
+      0.0139
+     ],
+     "p_le_0": 0.0
+    },
+    "LightGBM forecast  \u2212  baseline persistence": {
+     "point": 0.0049,
+     "ci95": [
+      0.0032,
+      0.0069
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline persistence": {
+     "point": -0.0183,
+     "ci95": [
+      -0.0259,
+      -0.013
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed all_sensors_1h (live default)": {
+     "point": 0.0387,
+     "ci95": [
+      0.0264,
+      0.0582
+     ],
+     "p_le_0": 0.0
+    },
+    "LightGBM forecast  \u2212  deployed all_sensors_1h (live default)": {
+     "point": 0.0619,
+     "ci95": [
+      0.0476,
+      0.0847
+     ],
+     "p_le_0": 0.0
+    },
+    "deployed all_sensors_1h (live default)  \u2212  baseline persistence": {
+     "point": -0.057,
+     "ci95": [
+      -0.0802,
+      -0.0423
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "clean_weeks": {
+   "days": 21,
+   "rows": 1944,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.9687,
+     "ci95": [
+      0.9554,
+      0.9771
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.6003,
+     "ci95": [
+      0.3448,
+      0.7898
+     ]
+    },
+    "baseline same_time_last_week": {
+     "point": 0.6493,
+     "ci95": [
+      0.3575,
+      0.8279
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.9512,
+     "ci95": [
+      0.9323,
+      0.9624
+     ]
+    },
+    "LSTM forecast_skip": {
+     "point": 0.9508,
+     "ci95": [
+      0.9295,
+      0.9635
+     ]
+    },
+    "LSTM forecast_unguided": {
+     "point": 0.9324,
+     "ci95": [
+      0.9051,
+      0.9484
+     ]
+    },
+    "LSTM forecast_unguided_skip": {
+     "point": 0.9239,
+     "ci95": [
+      0.8628,
+      0.956
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.9441,
+     "ci95": [
+      0.9226,
+      0.956
+     ]
+    },
+    "LSTM noweather_skip": {
+     "point": 0.945,
+     "ci95": [
+      0.9249,
+      0.9568
+     ]
+    },
+    "LSTM v1 (no week) forecast": {
+     "point": 0.9415,
+     "ci95": [
+      0.9181,
+      0.9551
+     ]
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "point": 0.9233,
+     "ci95": [
+      0.8783,
+      0.9497
+     ]
+    },
+    "LSTM v1 (no week) noweather": {
+     "point": 0.9416,
+     "ci95": [
+      0.9187,
+      0.955
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.9735,
+     "ci95": [
+      0.962,
+      0.9805
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9741,
+     "ci95": [
+      0.9629,
+      0.981
+     ]
+    },
+    "deployed all_sensors_1h (live default)": {
+     "point": 0.9151,
+     "ci95": [
+      0.8815,
+      0.9356
+     ]
+    },
+    "deployed baseline_h4": {
+     "point": 0.8524,
+     "ci95": [
+      0.7947,
+      0.8849
+     ]
+    },
+    "deployed guided_h4": {
+     "point": 0.8451,
+     "ci95": [
+      0.7792,
+      0.885
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0071,
+     "ci95": [
+      0.0026,
+      0.0135
+     ],
+     "p_le_0": 0.0
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": 0.0006,
+     "ci95": [
+      0.0002,
+      0.0012
+     ],
+     "p_le_0": 0.002
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.0229,
+     "ci95": [
+      -0.0339,
+      -0.0161
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM forecast_unguided": {
+     "point": 0.0188,
+     "ci95": [
+      0.0103,
+      0.0299
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast_skip  \u2212  LSTM forecast": {
+     "point": -0.0004,
+     "ci95": [
+      -0.0084,
+      0.0067
+     ],
+     "p_le_0": 0.511
+    },
+    "LSTM forecast  \u2212  LSTM v1 (no week) forecast": {
+     "point": 0.0096,
+     "ci95": [
+      0.0035,
+      0.0174
+     ],
+     "p_le_0": 0.002
+    },
+    "LightGBM forecast  \u2212  baseline persistence": {
+     "point": 0.0053,
+     "ci95": [
+      0.0028,
+      0.0086
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline persistence": {
+     "point": -0.0176,
+     "ci95": [
+      -0.0291,
+      -0.0098
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed all_sensors_1h (live default)": {
+     "point": 0.0361,
+     "ci95": [
+      0.0222,
+      0.0583
+     ],
+     "p_le_0": 0.0
+    },
+    "LightGBM forecast  \u2212  deployed all_sensors_1h (live default)": {
+     "point": 0.059,
+     "ci95": [
+      0.0427,
+      0.0868
+     ],
+     "p_le_0": 0.0
+    },
+    "deployed all_sensors_1h (live default)  \u2212  baseline persistence": {
+     "point": -0.0537,
+     "ci95": [
+      -0.0821,
+      -0.0369
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 1033,
+    "days": 11,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.035
+    },
+    "baseline same_time_yesterday": {
+     "skill": -14.526,
+     "nMAE": 0.144
+    },
+    "baseline same_time_last_week": {
+     "skill": -10.926,
+     "nMAE": 0.141
+    },
+    "LSTM forecast": {
+     "skill": -0.504,
+     "nMAE": 0.053
+    },
+    "LSTM forecast_skip": {
+     "skill": -0.448,
+     "nMAE": 0.05
+    },
+    "LSTM forecast_unguided": {
+     "skill": -1.263,
+     "nMAE": 0.065
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -1.724,
+     "nMAE": 0.073
+    },
+    "LSTM noweather": {
+     "skill": -1.3,
+     "nMAE": 0.067
+    },
+    "LSTM noweather_skip": {
+     "skill": -0.545,
+     "nMAE": 0.053
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -0.926,
+     "nMAE": 0.06
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -1.115,
+     "nMAE": 0.064
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -0.59,
+     "nMAE": 0.053
+    },
+    "LightGBM noweather": {
+     "skill": 0.128,
+     "nMAE": 0.034
+    },
+    "LightGBM forecast": {
+     "skill": 0.082,
+     "nMAE": 0.035
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -1.738,
+     "nMAE": 0.069
+    },
+    "deployed baseline_h4": {
+     "skill": -3.231,
+     "nMAE": 0.095
+    },
+    "deployed guided_h4": {
+     "skill": -2.434,
+     "nMAE": 0.083
+    }
+   },
+   "post-monsoon": {
+    "n": 1294,
+    "days": 14,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.036
+    },
+    "baseline same_time_yesterday": {
+     "skill": -10.127,
+     "nMAE": 0.128
+    },
+    "baseline same_time_last_week": {
+     "skill": -9.662,
+     "nMAE": 0.125
+    },
+    "LSTM forecast": {
+     "skill": -0.357,
+     "nMAE": 0.046
+    },
+    "LSTM forecast_skip": {
+     "skill": -0.467,
+     "nMAE": 0.049
+    },
+    "LSTM forecast_unguided": {
+     "skill": -0.926,
+     "nMAE": 0.057
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -1.303,
+     "nMAE": 0.062
+    },
+    "LSTM noweather": {
+     "skill": -0.588,
+     "nMAE": 0.052
+    },
+    "LSTM noweather_skip": {
+     "skill": -0.647,
+     "nMAE": 0.056
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -0.668,
+     "nMAE": 0.052
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -1.245,
+     "nMAE": 0.062
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -0.68,
+     "nMAE": 0.054
+    },
+    "LightGBM noweather": {
+     "skill": 0.17,
+     "nMAE": 0.034
+    },
+    "LightGBM forecast": {
+     "skill": 0.19,
+     "nMAE": 0.033
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -1.226,
+     "nMAE": 0.068
+    },
+    "deployed baseline_h4": {
+     "skill": -2.595,
+     "nMAE": 0.093
+    },
+    "deployed guided_h4": {
+     "skill": -3.538,
+     "nMAE": 0.109
+    }
+   },
+   "summer": {
+    "n": 471,
+    "days": 7,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.032
+    },
+    "baseline same_time_yesterday": {
+     "skill": -19.446,
+     "nMAE": 0.145
+    },
+    "baseline same_time_last_week": {
+     "skill": -3.682,
+     "nMAE": 0.079
+    },
+    "LSTM forecast": {
+     "skill": -0.377,
+     "nMAE": 0.042
+    },
+    "LSTM forecast_skip": {
+     "skill": -0.267,
+     "nMAE": 0.04
+    },
+    "LSTM forecast_unguided": {
+     "skill": -0.95,
+     "nMAE": 0.053
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -1.514,
+     "nMAE": 0.058
+    },
+    "LSTM noweather": {
+     "skill": -0.683,
+     "nMAE": 0.048
+    },
+    "LSTM noweather_skip": {
+     "skill": -0.347,
+     "nMAE": 0.041
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -0.393,
+     "nMAE": 0.042
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -0.722,
+     "nMAE": 0.048
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -0.147,
+     "nMAE": 0.038
+    },
+    "LightGBM noweather": {
+     "skill": 0.187,
+     "nMAE": 0.028
+    },
+    "LightGBM forecast": {
+     "skill": 0.191,
+     "nMAE": 0.029
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -1.055,
+     "nMAE": 0.05
+    },
+    "deployed baseline_h4": {
+     "skill": -2.076,
+     "nMAE": 0.058
+    },
+    "deployed guided_h4": {
+     "skill": -1.44,
+     "nMAE": 0.051
+    }
+   },
+   "winter": {
+    "n": 1200,
+    "days": 14,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.023
+    },
+    "baseline same_time_yesterday": {
+     "skill": -17.59,
+     "nMAE": 0.094
+    },
+    "baseline same_time_last_week": {
+     "skill": -11.181,
+     "nMAE": 0.091
+    },
+    "LSTM forecast": {
+     "skill": -2.053,
+     "nMAE": 0.05
+    },
+    "LSTM forecast_skip": {
+     "skill": -1.249,
+     "nMAE": 0.041
+    },
+    "LSTM forecast_unguided": {
+     "skill": -3.03,
+     "nMAE": 0.059
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -2.508,
+     "nMAE": 0.053
+    },
+    "LSTM noweather": {
+     "skill": -2.127,
+     "nMAE": 0.051
+    },
+    "LSTM noweather_skip": {
+     "skill": -1.534,
+     "nMAE": 0.044
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -1.898,
+     "nMAE": 0.049
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -2.748,
+     "nMAE": 0.054
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -1.715,
+     "nMAE": 0.046
+    },
+    "LightGBM noweather": {
+     "skill": 0.055,
+     "nMAE": 0.023
+    },
+    "LightGBM forecast": {
+     "skill": 0.044,
+     "nMAE": 0.023
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -5.477,
+     "nMAE": 0.074
+    },
+    "deployed baseline_h4": {
+     "skill": -12.743,
+     "nMAE": 0.108
+    },
+    "deployed guided_h4": {
+     "skill": -6.079,
+     "nMAE": 0.07
+    }
+   }
+  },
+  "by_regime": {
+   "calendar day (holiday/exam/event)": {
+    "n": 288,
+    "days": 6,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.027
+    },
+    "baseline same_time_yesterday": {
+     "skill": -48.034,
+     "nMAE": 0.202
+    },
+    "baseline same_time_last_week": {
+     "skill": -46.333,
+     "nMAE": 0.209
+    },
+    "LSTM forecast": {
+     "skill": -3.748,
+     "nMAE": 0.073
+    },
+    "LSTM forecast_skip": {
+     "skill": -4.959,
+     "nMAE": 0.082
+    },
+    "LSTM forecast_unguided": {
+     "skill": -6.125,
+     "nMAE": 0.085
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -15.199,
+     "nMAE": 0.13
+    },
+    "LSTM noweather": {
+     "skill": -4.922,
+     "nMAE": 0.083
+    },
+    "LSTM noweather_skip": {
+     "skill": -3.065,
+     "nMAE": 0.068
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -4.933,
+     "nMAE": 0.076
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -8.993,
+     "nMAE": 0.095
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -4.511,
+     "nMAE": 0.074
+    },
+    "LightGBM noweather": {
+     "skill": -0.21,
+     "nMAE": 0.033
+    },
+    "LightGBM forecast": {
+     "skill": -0.307,
+     "nMAE": 0.033
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -7.356,
+     "nMAE": 0.097
+    },
+    "deployed baseline_h4": {
+     "skill": -14.484,
+     "nMAE": 0.14
+    },
+    "deployed guided_h4": {
+     "skill": -8.819,
+     "nMAE": 0.111
+    }
+   },
+   "other hours": {
+    "n": 2658,
+    "days": 45,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.026
+    },
+    "baseline same_time_yesterday": {
+     "skill": -12.793,
+     "nMAE": 0.101
+    },
+    "baseline same_time_last_week": {
+     "skill": -8.497,
+     "nMAE": 0.094
+    },
+    "LSTM forecast": {
+     "skill": -0.684,
+     "nMAE": 0.042
+    },
+    "LSTM forecast_skip": {
+     "skill": -0.585,
+     "nMAE": 0.039
+    },
+    "LSTM forecast_unguided": {
+     "skill": -1.499,
+     "nMAE": 0.052
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -1.692,
+     "nMAE": 0.054
+    },
+    "LSTM noweather": {
+     "skill": -1.227,
+     "nMAE": 0.049
+    },
+    "LSTM noweather_skip": {
+     "skill": -1.002,
+     "nMAE": 0.046
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -1.027,
+     "nMAE": 0.046
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -1.613,
+     "nMAE": 0.053
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -0.882,
+     "nMAE": 0.044
+    },
+    "LightGBM noweather": {
+     "skill": 0.21,
+     "nMAE": 0.024
+    },
+    "LightGBM forecast": {
+     "skill": 0.198,
+     "nMAE": 0.024
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -2.724,
+     "nMAE": 0.066
+    },
+    "deployed baseline_h4": {
+     "skill": -5.974,
+     "nMAE": 0.098
+    },
+    "deployed guided_h4": {
+     "skill": -5.688,
+     "nMAE": 0.092
+    }
+   },
+   "weekday 09-18": {
+    "n": 1052,
+    "days": 30,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.043
+    },
+    "baseline same_time_yesterday": {
+     "skill": -11.736,
+     "nMAE": 0.16
+    },
+    "baseline same_time_last_week": {
+     "skill": -7.615,
+     "nMAE": 0.134
+    },
+    "LSTM forecast": {
+     "skill": -0.275,
+     "nMAE": 0.054
+    },
+    "LSTM forecast_skip": {
+     "skill": -0.187,
+     "nMAE": 0.053
+    },
+    "LSTM forecast_unguided": {
+     "skill": -0.724,
+     "nMAE": 0.066
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -0.667,
+     "nMAE": 0.064
+    },
+    "LSTM noweather": {
+     "skill": -0.495,
+     "nMAE": 0.06
+    },
+    "LSTM noweather_skip": {
+     "skill": -0.274,
+     "nMAE": 0.054
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -0.415,
+     "nMAE": 0.058
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -0.58,
+     "nMAE": 0.062
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -0.3,
+     "nMAE": 0.055
+    },
+    "LightGBM noweather": {
+     "skill": 0.131,
+     "nMAE": 0.042
+    },
+    "LightGBM forecast": {
+     "skill": 0.139,
+     "nMAE": 0.042
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -0.699,
+     "nMAE": 0.064
+    },
+    "deployed baseline_h4": {
+     "skill": -1.33,
+     "nMAE": 0.073
+    },
+    "deployed guided_h4": {
+     "skill": -1.078,
+     "nMAE": 0.068
+    }
+   }
+  },
+  "MAE_kW": {
+   "baseline persistence": 14.4,
+   "baseline same_time_yesterday": 57.3,
+   "baseline same_time_last_week": 51.8,
+   "LSTM forecast": 21.8,
+   "LSTM forecast_skip": 21.0,
+   "LSTM forecast_unguided": 26.7,
+   "LSTM forecast_unguided_skip": 28.1,
+   "LSTM noweather": 24.9,
+   "LSTM noweather_skip": 22.7,
+   "LSTM v1 (no week) forecast": 23.5,
+   "LSTM v1 (no week) forecast_unguided": 26.5,
+   "LSTM v1 (no week) noweather": 22.4,
+   "LightGBM noweather": 13.9,
+   "LightGBM forecast": 13.8,
+   "deployed all_sensors_1h (live default)": 30.3,
+   "deployed baseline_h4": 41.8,
+   "deployed guided_h4": 38.5
+  }
+ },
+ "solar_total_1h": {
+  "kind": "campus solar total, kW, all days",
+  "best_baseline": "baseline csi_persistence",
+  "best_deployed": "deployed guided_h4",
+  "all_test_weeks": {
+   "days": 34,
+   "rows": 1493,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8502,
+     "ci95": [
+      0.8059,
+      0.8867
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.4178,
+     "ci95": [
+      0.2059,
+      0.5787
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8645,
+     "ci95": [
+      0.821,
+      0.8999
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8777,
+     "ci95": [
+      0.8403,
+      0.9084
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8725,
+     "ci95": [
+      0.8364,
+      0.901
+     ]
+    },
+    "deployed all_sensors_1h (live default)": {
+     "point": 0.8574,
+     "ci95": [
+      0.822,
+      0.8844
+     ]
+    },
+    "deployed baseline_h4": {
+     "point": 0.8177,
+     "ci95": [
+      0.7825,
+      0.844
+     ]
+    },
+    "deployed guided_h4": {
+     "point": 0.8579,
+     "ci95": [
+      0.822,
+      0.8849
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0052,
+     "ci95": [
+      -0.004,
+      0.016
+     ],
+     "p_le_0": 0.149
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": 0.0132,
+     "ci95": [
+      0.0015,
+      0.0258
+     ],
+     "p_le_0": 0.013
+    },
+    "LSTM forecast  \u2212  deployed guided_h4": {
+     "point": 0.0198,
+     "ci95": [
+      0.0071,
+      0.0325
+     ],
+     "p_le_0": 0.002
+    },
+    "deployed guided_h4  \u2212  baseline csi_persistence": {
+     "point": -0.0066,
+     "ci95": [
+      -0.0277,
+      0.0144
+     ],
+     "p_le_0": 0.729
+    }
+   }
+  },
+  "clean_weeks": {
+   "days": 20,
+   "rows": 799,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8637,
+     "ci95": [
+      0.7905,
+      0.9153
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.4063,
+     "ci95": [
+      0.0576,
+      0.6411
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8799,
+     "ci95": [
+      0.8072,
+      0.9291
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8853,
+     "ci95": [
+      0.8218,
+      0.9287
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8813,
+     "ci95": [
+      0.8224,
+      0.9214
+     ]
+    },
+    "deployed all_sensors_1h (live default)": {
+     "point": 0.8645,
+     "ci95": [
+      0.8061,
+      0.9043
+     ]
+    },
+    "deployed baseline_h4": {
+     "point": 0.8123,
+     "ci95": [
+      0.7547,
+      0.8529
+     ]
+    },
+    "deployed guided_h4": {
+     "point": 0.8628,
+     "ci95": [
+      0.8041,
+      0.9013
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.004,
+     "ci95": [
+      -0.0096,
+      0.0202
+     ],
+     "p_le_0": 0.329
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": 0.0054,
+     "ci95": [
+      -0.0107,
+      0.0223
+     ],
+     "p_le_0": 0.243
+    },
+    "LSTM forecast  \u2212  deployed guided_h4": {
+     "point": 0.0225,
+     "ci95": [
+      0.0037,
+      0.0407
+     ],
+     "p_le_0": 0.011
+    },
+    "deployed guided_h4  \u2212  baseline csi_persistence": {
+     "point": -0.0171,
+     "ci95": [
+      -0.0445,
+      0.0131
+     ],
+     "p_le_0": 0.869
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 694,
+    "days": 14,
+    "baseline persistence": {
+     "skill": -0.071,
+     "nMAE": 0.229
+    },
+    "baseline same_time_yesterday": {
+     "skill": -2.568,
+     "nMAE": 0.431
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.21
+    },
+    "LSTM forecast": {
+     "skill": 0.157,
+     "nMAE": 0.202
+    },
+    "LSTM noweather": {
+     "skill": 0.112,
+     "nMAE": 0.213
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": 0.033,
+     "nMAE": 0.238
+    },
+    "deployed baseline_h4": {
+     "skill": -0.1,
+     "nMAE": 0.24
+    },
+    "deployed guided_h4": {
+     "skill": 0.056,
+     "nMAE": 0.226
+    }
+   },
+   "post-monsoon": {
+    "n": 578,
+    "days": 14,
+    "baseline persistence": {
+     "skill": -0.112,
+     "nMAE": 0.207
+    },
+    "baseline same_time_yesterday": {
+     "skill": -4.017,
+     "nMAE": 0.466
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.179
+    },
+    "LSTM forecast": {
+     "skill": 0.063,
+     "nMAE": 0.193
+    },
+    "LSTM noweather": {
+     "skill": 0.017,
+     "nMAE": 0.204
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -0.078,
+     "nMAE": 0.234
+    },
+    "deployed baseline_h4": {
+     "skill": -0.236,
+     "nMAE": 0.253
+    },
+    "deployed guided_h4": {
+     "skill": -0.064,
+     "nMAE": 0.225
+    }
+   },
+   "winter": {
+    "n": 221,
+    "days": 6,
+    "baseline persistence": {
+     "skill": -1.262,
+     "nMAE": 0.078
+    },
+    "baseline same_time_yesterday": {
+     "skill": -0.266,
+     "nMAE": 0.052
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.042
+    },
+    "LSTM forecast": {
+     "skill": -0.844,
+     "nMAE": 0.073
+    },
+    "LSTM noweather": {
+     "skill": -0.248,
+     "nMAE": 0.057
+    },
+    "deployed all_sensors_1h (live default)": {
+     "skill": -2.58,
+     "nMAE": 0.097
+    },
+    "deployed baseline_h4": {
+     "skill": -16.547,
+     "nMAE": 0.223
+    },
+    "deployed guided_h4": {
+     "skill": -3.987,
+     "nMAE": 0.111
+    }
+   }
+  }
+ },
+ "solar_24h": {
+  "kind": "solar per kWp, ok days",
+  "best_baseline": "baseline csi_persistence",
+  "best_deployed": null,
+  "all_test_weeks": {
+   "days": 47,
+   "rows": 11955,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8702,
+     "ci95": [
+      0.8325,
+      0.9034
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.6816,
+     "ci95": [
+      0.5845,
+      0.77
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8849,
+     "ci95": [
+      0.8473,
+      0.9178
+     ]
+    },
+    "LSTM forecast+pre": {
+     "point": 0.8321,
+     "ci95": [
+      0.7822,
+      0.8717
+     ]
+    },
+    "LSTM forecast+pre_unguided": {
+     "point": 0.8446,
+     "ci95": [
+      0.7989,
+      0.8816
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8375,
+     "ci95": [
+      0.7929,
+      0.8755
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8596,
+     "ci95": [
+      0.8245,
+      0.8901
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.9075,
+     "ci95": [
+      0.879,
+      0.9317
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9074,
+     "ci95": [
+      0.8784,
+      0.9317
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": -0.0221,
+     "ci95": [
+      -0.0386,
+      -0.0076
+     ],
+     "p_le_0": 0.999
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": -0.0001,
+     "ci95": [
+      -0.0025,
+      0.0022
+     ],
+     "p_le_0": 0.514
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.0699,
+     "ci95": [
+      -0.0945,
+      -0.0494
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM forecast+pre": {
+     "point": 0.0055,
+     "ci95": [
+      -0.009,
+      0.0228
+     ],
+     "p_le_0": 0.25
+    },
+    "LSTM forecast+pre  \u2212  LSTM forecast+pre_unguided": {
+     "point": -0.0126,
+     "ci95": [
+      -0.0213,
+      -0.005
+     ],
+     "p_le_0": 1.0
+    },
+    "LightGBM forecast  \u2212  baseline csi_persistence": {
+     "point": 0.0225,
+     "ci95": [
+      0.0121,
+      0.0344
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": -0.0474,
+     "ci95": [
+      -0.0729,
+      -0.0247
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 3735,
+    "days": 12,
+    "baseline persistence": {
+     "skill": -0.047,
+     "nMAE": 0.259
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.744,
+     "nMAE": 0.463
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.24
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.418,
+     "nMAE": 0.335
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -0.267,
+     "nMAE": 0.313
+    },
+    "LSTM forecast": {
+     "skill": -0.104,
+     "nMAE": 0.295
+    },
+    "LSTM noweather": {
+     "skill": -0.055,
+     "nMAE": 0.29
+    },
+    "LightGBM noweather": {
+     "skill": 0.213,
+     "nMAE": 0.228
+    },
+    "LightGBM forecast": {
+     "skill": 0.207,
+     "nMAE": 0.227
+    }
+   },
+   "post-monsoon": {
+    "n": 2959,
+    "days": 11,
+    "baseline persistence": {
+     "skill": -0.08,
+     "nMAE": 0.219
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.698,
+     "nMAE": 0.366
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.191
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.425,
+     "nMAE": 0.274
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -0.294,
+     "nMAE": 0.264
+    },
+    "LSTM forecast": {
+     "skill": -0.52,
+     "nMAE": 0.294
+    },
+    "LSTM noweather": {
+     "skill": -0.166,
+     "nMAE": 0.254
+    },
+    "LightGBM noweather": {
+     "skill": 0.208,
+     "nMAE": 0.187
+    },
+    "LightGBM forecast": {
+     "skill": 0.203,
+     "nMAE": 0.187
+    }
+   },
+   "summer": {
+    "n": 2220,
+    "days": 9,
+    "baseline persistence": {
+     "skill": -0.51,
+     "nMAE": 0.094
+    },
+    "baseline same_time_yesterday": {
+     "skill": -2.452,
+     "nMAE": 0.099
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.049
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.77,
+     "nMAE": 0.1
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -1.055,
+     "nMAE": 0.114
+    },
+    "LSTM forecast": {
+     "skill": -1.2,
+     "nMAE": 0.123
+    },
+    "LSTM noweather": {
+     "skill": -1.419,
+     "nMAE": 0.131
+    },
+    "LightGBM noweather": {
+     "skill": 0.007,
+     "nMAE": 0.058
+    },
+    "LightGBM forecast": {
+     "skill": 0.04,
+     "nMAE": 0.055
+    }
+   },
+   "winter": {
+    "n": 3041,
+    "days": 15,
+    "baseline persistence": {
+     "skill": -1.967,
+     "nMAE": 0.084
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.802,
+     "nMAE": 0.059
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.035
+    },
+    "LSTM forecast+pre": {
+     "skill": -1.23,
+     "nMAE": 0.064
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -1.383,
+     "nMAE": 0.07
+    },
+    "LSTM forecast": {
+     "skill": -2.285,
+     "nMAE": 0.084
+    },
+    "LSTM noweather": {
+     "skill": -1.501,
+     "nMAE": 0.074
+    },
+    "LightGBM noweather": {
+     "skill": 0.111,
+     "nMAE": 0.036
+    },
+    "LightGBM forecast": {
+     "skill": 0.242,
+     "nMAE": 0.032
+    }
+   }
+  },
+  "sky_thresholds_clearness": [
+   0.772,
+   0.959
+  ],
+  "by_sky": {
+   "1 cloudy": {
+    "n": 3947,
+    "days": 21,
+    "baseline persistence": {
+     "skill": -0.048,
+     "nMAE": 0.264
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.817,
+     "nMAE": 0.505
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.243
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.489,
+     "nMAE": 0.364
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -0.383,
+     "nMAE": 0.353
+    },
+    "LSTM forecast": {
+     "skill": -0.259,
+     "nMAE": 0.329
+    },
+    "LSTM noweather": {
+     "skill": -0.091,
+     "nMAE": 0.316
+    },
+    "LightGBM noweather": {
+     "skill": 0.226,
+     "nMAE": 0.237
+    },
+    "LightGBM forecast": {
+     "skill": 0.218,
+     "nMAE": 0.237
+    }
+   },
+   "2 mixed": {
+    "n": 4007,
+    "days": 28,
+    "baseline persistence": {
+     "skill": -0.137,
+     "nMAE": 0.16
+    },
+    "baseline same_time_yesterday": {
+     "skill": -1.228,
+     "nMAE": 0.194
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.124
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.37,
+     "nMAE": 0.173
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -0.241,
+     "nMAE": 0.166
+    },
+    "LSTM forecast": {
+     "skill": -0.37,
+     "nMAE": 0.175
+    },
+    "LSTM noweather": {
+     "skill": -0.176,
+     "nMAE": 0.162
+    },
+    "LightGBM noweather": {
+     "skill": 0.171,
+     "nMAE": 0.117
+    },
+    "LightGBM forecast": {
+     "skill": 0.161,
+     "nMAE": 0.116
+    }
+   },
+   "3 clear": {
+    "n": 4001,
+    "days": 26,
+    "baseline persistence": {
+     "skill": -0.381,
+     "nMAE": 0.105
+    },
+    "baseline same_time_yesterday": {
+     "skill": -2.826,
+     "nMAE": 0.131
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.06
+    },
+    "LSTM forecast+pre": {
+     "skill": -0.562,
+     "nMAE": 0.104
+    },
+    "LSTM forecast+pre_unguided": {
+     "skill": -0.486,
+     "nMAE": 0.109
+    },
+    "LSTM forecast": {
+     "skill": -1.026,
+     "nMAE": 0.139
+    },
+    "LSTM noweather": {
+     "skill": -0.758,
+     "nMAE": 0.126
+    },
+    "LightGBM noweather": {
+     "skill": 0.152,
+     "nMAE": 0.066
+    },
+    "LightGBM forecast": {
+     "skill": 0.198,
+     "nMAE": 0.062
+    }
+   }
+  }
+ },
+ "grid_24h": {
+  "kind": "grid SB00, MW",
+  "best_baseline": "baseline persistence",
+  "best_deployed": "deployed guided_24h",
+  "all_test_weeks": {
+   "days": 46,
+   "rows": 3457,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.9664,
+     "ci95": [
+      0.9556,
+      0.9737
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.4373,
+     "ci95": [
+      0.1979,
+      0.6365
+     ]
+    },
+    "baseline same_time_last_week": {
+     "point": 0.6157,
+     "ci95": [
+      0.3981,
+      0.7611
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8179,
+     "ci95": [
+      0.7623,
+      0.8524
+     ]
+    },
+    "LSTM forecast_skip": {
+     "point": 0.681,
+     "ci95": [
+      0.5689,
+      0.7559
+     ]
+    },
+    "LSTM forecast_unguided": {
+     "point": 0.8082,
+     "ci95": [
+      0.7233,
+      0.8597
+     ]
+    },
+    "LSTM forecast_unguided_skip": {
+     "point": 0.7257,
+     "ci95": [
+      0.6261,
+      0.7906
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8057,
+     "ci95": [
+      0.7434,
+      0.8482
+     ]
+    },
+    "LSTM noweather_skip": {
+     "point": 0.7364,
+     "ci95": [
+      0.6454,
+      0.7951
+     ]
+    },
+    "LSTM v1 (no week) forecast": {
+     "point": 0.8203,
+     "ci95": [
+      0.7571,
+      0.859
+     ]
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "point": 0.815,
+     "ci95": [
+      0.756,
+      0.8523
+     ]
+    },
+    "LSTM v1 (no week) noweather": {
+     "point": 0.8002,
+     "ci95": [
+      0.7322,
+      0.8408
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.9709,
+     "ci95": [
+      0.9612,
+      0.9772
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9707,
+     "ci95": [
+      0.961,
+      0.9771
+     ]
+    },
+    "deployed baseline_24h": {
+     "point": 0.7068,
+     "ci95": [
+      0.6021,
+      0.7685
+     ]
+    },
+    "deployed guided_24h": {
+     "point": 0.7916,
+     "ci95": [
+      0.7012,
+      0.8463
+     ]
+    },
+    "deployed cnn_lstm_24h": {
+     "point": 0.3109,
+     "ci95": [
+      0.0471,
+      0.4735
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0122,
+     "ci95": [
+      -0.0234,
+      0.0449
+     ],
+     "p_le_0": 0.203
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": -0.0002,
+     "ci95": [
+      -0.001,
+      0.0005
+     ],
+     "p_le_0": 0.702
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.1528,
+     "ci95": [
+      -0.2031,
+      -0.1204
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM forecast_unguided": {
+     "point": 0.0097,
+     "ci95": [
+      -0.0262,
+      0.0595
+     ],
+     "p_le_0": 0.33
+    },
+    "LSTM forecast_skip  \u2212  LSTM forecast": {
+     "point": -0.1369,
+     "ci95": [
+      -0.221,
+      -0.0736
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM v1 (no week) forecast": {
+     "point": -0.0025,
+     "ci95": [
+      -0.0272,
+      0.0213
+     ],
+     "p_le_0": 0.56
+    },
+    "LightGBM forecast  \u2212  baseline persistence": {
+     "point": 0.0043,
+     "ci95": [
+      0.0024,
+      0.0064
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline persistence": {
+     "point": -0.1485,
+     "ci95": [
+      -0.2008,
+      -0.1157
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed guided_24h": {
+     "point": 0.0263,
+     "ci95": [
+      -0.0256,
+      0.1026
+     ],
+     "p_le_0": 0.211
+    },
+    "LightGBM forecast  \u2212  deployed guided_24h": {
+     "point": 0.1792,
+     "ci95": [
+      0.128,
+      0.2635
+     ],
+     "p_le_0": 0.0
+    },
+    "deployed guided_24h  \u2212  baseline persistence": {
+     "point": -0.1748,
+     "ci95": [
+      -0.2593,
+      -0.1234
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "clean_weeks": {
+   "days": 21,
+   "rows": 1679,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.9702,
+     "ci95": [
+      0.9558,
+      0.9793
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.5353,
+     "ci95": [
+      0.2355,
+      0.7551
+     ]
+    },
+    "baseline same_time_last_week": {
+     "point": 0.5998,
+     "ci95": [
+      0.2692,
+      0.8106
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.8341,
+     "ci95": [
+      0.77,
+      0.8731
+     ]
+    },
+    "LSTM forecast_skip": {
+     "point": 0.7416,
+     "ci95": [
+      0.635,
+      0.8104
+     ]
+    },
+    "LSTM forecast_unguided": {
+     "point": 0.8002,
+     "ci95": [
+      0.685,
+      0.868
+     ]
+    },
+    "LSTM forecast_unguided_skip": {
+     "point": 0.7339,
+     "ci95": [
+      0.6183,
+      0.8102
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.8311,
+     "ci95": [
+      0.7589,
+      0.8723
+     ]
+    },
+    "LSTM noweather_skip": {
+     "point": 0.7788,
+     "ci95": [
+      0.6915,
+      0.8367
+     ]
+    },
+    "LSTM v1 (no week) forecast": {
+     "point": 0.835,
+     "ci95": [
+      0.768,
+      0.8743
+     ]
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "point": 0.8123,
+     "ci95": [
+      0.7411,
+      0.855
+     ]
+    },
+    "LSTM v1 (no week) noweather": {
+     "point": 0.8239,
+     "ci95": [
+      0.7462,
+      0.8712
+     ]
+    },
+    "LightGBM noweather": {
+     "point": 0.974,
+     "ci95": [
+      0.9617,
+      0.9818
+     ]
+    },
+    "LightGBM forecast": {
+     "point": 0.9745,
+     "ci95": [
+      0.9623,
+      0.9823
+     ]
+    },
+    "deployed baseline_24h": {
+     "point": 0.7748,
+     "ci95": [
+      0.6964,
+      0.8152
+     ]
+    },
+    "deployed guided_24h": {
+     "point": 0.858,
+     "ci95": [
+      0.7979,
+      0.893
+     ]
+    },
+    "deployed cnn_lstm_24h": {
+     "point": 0.3892,
+     "ci95": [
+      0.0398,
+      0.5762
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": 0.0031,
+     "ci95": [
+      -0.0525,
+      0.0517
+     ],
+     "p_le_0": 0.424
+    },
+    "LightGBM forecast  \u2212  LightGBM noweather": {
+     "point": 0.0005,
+     "ci95": [
+      0.0,
+      0.0012
+     ],
+     "p_le_0": 0.018
+    },
+    "LSTM forecast  \u2212  LightGBM forecast": {
+     "point": -0.1403,
+     "ci95": [
+      -0.1961,
+      -0.1036
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  LSTM forecast_unguided": {
+     "point": 0.034,
+     "ci95": [
+      -0.0231,
+      0.1223
+     ],
+     "p_le_0": 0.15
+    },
+    "LSTM forecast_skip  \u2212  LSTM forecast": {
+     "point": -0.0925,
+     "ci95": [
+      -0.1789,
+      -0.0137
+     ],
+     "p_le_0": 0.991
+    },
+    "LSTM forecast  \u2212  LSTM v1 (no week) forecast": {
+     "point": -0.0009,
+     "ci95": [
+      -0.038,
+      0.0326
+     ],
+     "p_le_0": 0.49
+    },
+    "LightGBM forecast  \u2212  baseline persistence": {
+     "point": 0.0043,
+     "ci95": [
+      0.002,
+      0.0075
+     ],
+     "p_le_0": 0.0
+    },
+    "LSTM forecast  \u2212  baseline persistence": {
+     "point": -0.136,
+     "ci95": [
+      -0.193,
+      -0.0986
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed guided_24h": {
+     "point": -0.0239,
+     "ci95": [
+      -0.0681,
+      0.0223
+     ],
+     "p_le_0": 0.853
+    },
+    "LightGBM forecast  \u2212  deployed guided_24h": {
+     "point": 0.1164,
+     "ci95": [
+      0.0855,
+      0.1727
+     ],
+     "p_le_0": 0.0
+    },
+    "deployed guided_24h  \u2212  baseline persistence": {
+     "point": -0.1121,
+     "ci95": [
+      -0.1689,
+      -0.0805
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 941,
+    "days": 11,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.035
+    },
+    "baseline same_time_yesterday": {
+     "skill": -15.442,
+     "nMAE": 0.154
+    },
+    "baseline same_time_last_week": {
+     "skill": -11.073,
+     "nMAE": 0.144
+    },
+    "LSTM forecast": {
+     "skill": -4.358,
+     "nMAE": 0.101
+    },
+    "LSTM forecast_skip": {
+     "skill": -7.623,
+     "nMAE": 0.127
+    },
+    "LSTM forecast_unguided": {
+     "skill": -4.173,
+     "nMAE": 0.097
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -5.512,
+     "nMAE": 0.108
+    },
+    "LSTM noweather": {
+     "skill": -4.458,
+     "nMAE": 0.106
+    },
+    "LSTM noweather_skip": {
+     "skill": -7.019,
+     "nMAE": 0.125
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -4.159,
+     "nMAE": 0.095
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -3.73,
+     "nMAE": 0.094
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -5.183,
+     "nMAE": 0.112
+    },
+    "LightGBM noweather": {
+     "skill": 0.13,
+     "nMAE": 0.035
+    },
+    "LightGBM forecast": {
+     "skill": 0.085,
+     "nMAE": 0.035
+    },
+    "deployed baseline_24h": {
+     "skill": -7.079,
+     "nMAE": 0.134
+    },
+    "deployed guided_24h": {
+     "skill": -4.05,
+     "nMAE": 0.096
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -18.766,
+     "nMAE": 0.227
+    }
+   },
+   "post-monsoon": {
+    "n": 1110,
+    "days": 14,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.035
+    },
+    "baseline same_time_yesterday": {
+     "skill": -12.446,
+     "nMAE": 0.139
+    },
+    "baseline same_time_last_week": {
+     "skill": -11.712,
+     "nMAE": 0.134
+    },
+    "LSTM forecast": {
+     "skill": -3.409,
+     "nMAE": 0.093
+    },
+    "LSTM forecast_skip": {
+     "skill": -6.664,
+     "nMAE": 0.121
+    },
+    "LSTM forecast_unguided": {
+     "skill": -5.318,
+     "nMAE": 0.112
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -6.961,
+     "nMAE": 0.123
+    },
+    "LSTM noweather": {
+     "skill": -4.14,
+     "nMAE": 0.098
+    },
+    "LSTM noweather_skip": {
+     "skill": -5.666,
+     "nMAE": 0.115
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -3.566,
+     "nMAE": 0.093
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -4.274,
+     "nMAE": 0.1
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -4.086,
+     "nMAE": 0.101
+    },
+    "LightGBM noweather": {
+     "skill": 0.147,
+     "nMAE": 0.034
+    },
+    "LightGBM forecast": {
+     "skill": 0.165,
+     "nMAE": 0.033
+    },
+    "deployed baseline_24h": {
+     "skill": -4.313,
+     "nMAE": 0.098
+    },
+    "deployed guided_24h": {
+     "skill": -2.533,
+     "nMAE": 0.084
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -9.921,
+     "nMAE": 0.155
+    }
+   },
+   "summer": {
+    "n": 379,
+    "days": 7,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.032
+    },
+    "baseline same_time_yesterday": {
+     "skill": -22.981,
+     "nMAE": 0.167
+    },
+    "baseline same_time_last_week": {
+     "skill": -3.549,
+     "nMAE": 0.078
+    },
+    "LSTM forecast": {
+     "skill": -2.852,
+     "nMAE": 0.074
+    },
+    "LSTM forecast_skip": {
+     "skill": -10.503,
+     "nMAE": 0.121
+    },
+    "LSTM forecast_unguided": {
+     "skill": -1.858,
+     "nMAE": 0.064
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -7.429,
+     "nMAE": 0.104
+    },
+    "LSTM noweather": {
+     "skill": -3.609,
+     "nMAE": 0.08
+    },
+    "LSTM noweather_skip": {
+     "skill": -7.466,
+     "nMAE": 0.106
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -2.598,
+     "nMAE": 0.072
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -1.982,
+     "nMAE": 0.069
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -4.492,
+     "nMAE": 0.091
+    },
+    "LightGBM noweather": {
+     "skill": 0.173,
+     "nMAE": 0.029
+    },
+    "LightGBM forecast": {
+     "skill": 0.183,
+     "nMAE": 0.029
+    },
+    "deployed baseline_24h": {
+     "skill": -10.726,
+     "nMAE": 0.127
+    },
+    "deployed guided_24h": {
+     "skill": -8.756,
+     "nMAE": 0.097
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -15.422,
+     "nMAE": 0.161
+    }
+   },
+   "winter": {
+    "n": 1027,
+    "days": 14,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.023
+    },
+    "baseline same_time_yesterday": {
+     "skill": -23.173,
+     "nMAE": 0.1
+    },
+    "baseline same_time_last_week": {
+     "skill": -13.112,
+     "nMAE": 0.09
+    },
+    "LSTM forecast": {
+     "skill": -13.642,
+     "nMAE": 0.093
+    },
+    "LSTM forecast_skip": {
+     "skill": -19.055,
+     "nMAE": 0.113
+    },
+    "LSTM forecast_unguided": {
+     "skill": -8.366,
+     "nMAE": 0.079
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -14.148,
+     "nMAE": 0.099
+    },
+    "LSTM noweather": {
+     "skill": -12.039,
+     "nMAE": 0.092
+    },
+    "LSTM noweather_skip": {
+     "skill": -12.08,
+     "nMAE": 0.095
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -12.997,
+     "nMAE": 0.106
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -13.57,
+     "nMAE": 0.107
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -10.039,
+     "nMAE": 0.091
+    },
+    "LightGBM noweather": {
+     "skill": 0.001,
+     "nMAE": 0.023
+    },
+    "LightGBM forecast": {
+     "skill": -0.022,
+     "nMAE": 0.023
+    },
+    "deployed baseline_24h": {
+     "skill": -25.113,
+     "nMAE": 0.134
+    },
+    "deployed guided_24h": {
+     "skill": -19.029,
+     "nMAE": 0.107
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -87.581,
+     "nMAE": 0.276
+    }
+   }
+  },
+  "by_regime": {
+   "calendar day (holiday/exam/event)": {
+    "n": 288,
+    "days": 6,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.027
+    },
+    "baseline same_time_yesterday": {
+     "skill": -48.034,
+     "nMAE": 0.202
+    },
+    "baseline same_time_last_week": {
+     "skill": -46.333,
+     "nMAE": 0.209
+    },
+    "LSTM forecast": {
+     "skill": -26.244,
+     "nMAE": 0.168
+    },
+    "LSTM forecast_skip": {
+     "skill": -25.387,
+     "nMAE": 0.159
+    },
+    "LSTM forecast_unguided": {
+     "skill": -21.732,
+     "nMAE": 0.15
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -31.061,
+     "nMAE": 0.173
+    },
+    "LSTM noweather": {
+     "skill": -15.279,
+     "nMAE": 0.125
+    },
+    "LSTM noweather_skip": {
+     "skill": -22.198,
+     "nMAE": 0.157
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -24.385,
+     "nMAE": 0.157
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -24.057,
+     "nMAE": 0.171
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -18.665,
+     "nMAE": 0.133
+    },
+    "LightGBM noweather": {
+     "skill": -0.21,
+     "nMAE": 0.033
+    },
+    "LightGBM forecast": {
+     "skill": -0.307,
+     "nMAE": 0.033
+    },
+    "deployed baseline_24h": {
+     "skill": -26.672,
+     "nMAE": 0.192
+    },
+    "deployed guided_24h": {
+     "skill": -15.633,
+     "nMAE": 0.134
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -72.473,
+     "nMAE": 0.309
+    }
+   },
+   "other hours": {
+    "n": 2333,
+    "days": 45,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.026
+    },
+    "baseline same_time_yesterday": {
+     "skill": -14.038,
+     "nMAE": 0.108
+    },
+    "baseline same_time_last_week": {
+     "skill": -8.762,
+     "nMAE": 0.096
+    },
+    "LSTM forecast": {
+     "skill": -4.804,
+     "nMAE": 0.083
+    },
+    "LSTM forecast_skip": {
+     "skill": -8.945,
+     "nMAE": 0.106
+    },
+    "LSTM forecast_unguided": {
+     "skill": -5.74,
+     "nMAE": 0.086
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -7.337,
+     "nMAE": 0.098
+    },
+    "LSTM noweather": {
+     "skill": -5.647,
+     "nMAE": 0.09
+    },
+    "LSTM noweather_skip": {
+     "skill": -7.759,
+     "nMAE": 0.101
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -4.762,
+     "nMAE": 0.087
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -4.842,
+     "nMAE": 0.087
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -6.618,
+     "nMAE": 0.098
+    },
+    "LightGBM noweather": {
+     "skill": 0.183,
+     "nMAE": 0.025
+    },
+    "LightGBM forecast": {
+     "skill": 0.168,
+     "nMAE": 0.025
+    },
+    "deployed baseline_24h": {
+     "skill": -10.613,
+     "nMAE": 0.119
+    },
+    "deployed guided_24h": {
+     "skill": -7.25,
+     "nMAE": 0.096
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -29.698,
+     "nMAE": 0.215
+    }
+   },
+   "weekday 09-18": {
+    "n": 836,
+    "days": 24,
+    "baseline persistence": {
+     "skill": 0.0,
+     "nMAE": 0.043
+    },
+    "baseline same_time_yesterday": {
+     "skill": -14.676,
+     "nMAE": 0.182
+    },
+    "baseline same_time_last_week": {
+     "skill": -9.072,
+     "nMAE": 0.144
+    },
+    "LSTM forecast": {
+     "skill": -2.472,
+     "nMAE": 0.094
+    },
+    "LSTM forecast_skip": {
+     "skill": -6.861,
+     "nMAE": 0.142
+    },
+    "LSTM forecast_unguided": {
+     "skill": -2.6,
+     "nMAE": 0.095
+    },
+    "LSTM forecast_unguided_skip": {
+     "skill": -5.224,
+     "nMAE": 0.122
+    },
+    "LSTM noweather": {
+     "skill": -3.298,
+     "nMAE": 0.104
+    },
+    "LSTM noweather_skip": {
+     "skill": -4.958,
+     "nMAE": 0.123
+    },
+    "LSTM v1 (no week) forecast": {
+     "skill": -2.507,
+     "nMAE": 0.093
+    },
+    "LSTM v1 (no week) forecast_unguided": {
+     "skill": -2.769,
+     "nMAE": 0.098
+    },
+    "LSTM v1 (no week) noweather": {
+     "skill": -2.578,
+     "nMAE": 0.097
+    },
+    "LightGBM noweather": {
+     "skill": 0.121,
+     "nMAE": 0.043
+    },
+    "LightGBM forecast": {
+     "skill": 0.13,
+     "nMAE": 0.042
+    },
+    "deployed baseline_24h": {
+     "skill": -3.993,
+     "nMAE": 0.105
+    },
+    "deployed guided_24h": {
+     "skill": -2.781,
+     "nMAE": 0.081
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -7.377,
+     "nMAE": 0.154
+    }
+   }
+  },
+  "MAE_kW": {
+   "baseline persistence": 14.1,
+   "baseline same_time_yesterday": 61.4,
+   "baseline same_time_last_week": 52.9,
+   "LSTM forecast": 41.3,
+   "LSTM forecast_skip": 53.9,
+   "LSTM forecast_unguided": 41.7,
+   "LSTM forecast_unguided_skip": 49.4,
+   "LSTM noweather": 43.0,
+   "LSTM noweather_skip": 49.9,
+   "LSTM v1 (no week) forecast": 41.8,
+   "LSTM v1 (no week) forecast_unguided": 42.9,
+   "LSTM v1 (no week) noweather": 44.6,
+   "LightGBM noweather": 13.7,
+   "LightGBM forecast": 13.7,
+   "deployed baseline_24h": 53.5,
+   "deployed guided_24h": 42.1,
+   "deployed cnn_lstm_24h": 90.7
+  }
+ },
+ "solar_total_24h": {
+  "kind": "campus solar total, kW, all days",
+  "best_baseline": "baseline csi_persistence",
+  "best_deployed": "deployed baseline_24h",
+  "all_test_weeks": {
+   "days": 29,
+   "rows": 1285,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8613,
+     "ci95": [
+      0.8203,
+      0.8964
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.4018,
+     "ci95": [
+      0.1588,
+      0.5743
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8753,
+     "ci95": [
+      0.836,
+      0.9088
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.7706,
+     "ci95": [
+      0.7116,
+      0.8186
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.818,
+     "ci95": [
+      0.7733,
+      0.8543
+     ]
+    },
+    "deployed baseline_24h": {
+     "point": 0.707,
+     "ci95": [
+      0.6065,
+      0.7785
+     ]
+    },
+    "deployed guided_24h": {
+     "point": 0.6998,
+     "ci95": [
+      0.6048,
+      0.7661
+     ]
+    },
+    "deployed cnn_lstm_24h": {
+     "point": 0.6062,
+     "ci95": [
+      0.4753,
+      0.6974
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": -0.0474,
+     "ci95": [
+      -0.0761,
+      -0.021
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": -0.1047,
+     "ci95": [
+      -0.1533,
+      -0.0612
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed baseline_24h": {
+     "point": 0.0636,
+     "ci95": [
+      -0.0121,
+      0.1514
+     ],
+     "p_le_0": 0.051
+    },
+    "deployed baseline_24h  \u2212  baseline csi_persistence": {
+     "point": -0.1683,
+     "ci95": [
+      -0.2712,
+      -0.0924
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "clean_weeks": {
+   "days": 17,
+   "rows": 670,
+   "R2": {
+    "baseline persistence": {
+     "point": 0.8836,
+     "ci95": [
+      0.8166,
+      0.9309
+     ]
+    },
+    "baseline same_time_yesterday": {
+     "point": 0.3815,
+     "ci95": [
+      -0.0188,
+      0.6463
+     ]
+    },
+    "baseline csi_persistence": {
+     "point": 0.8996,
+     "ci95": [
+      0.8373,
+      0.9442
+     ]
+    },
+    "LSTM forecast": {
+     "point": 0.7619,
+     "ci95": [
+      0.6716,
+      0.8341
+     ]
+    },
+    "LSTM noweather": {
+     "point": 0.833,
+     "ci95": [
+      0.7649,
+      0.8843
+     ]
+    },
+    "deployed baseline_24h": {
+     "point": 0.7436,
+     "ci95": [
+      0.621,
+      0.8294
+     ]
+    },
+    "deployed guided_24h": {
+     "point": 0.6992,
+     "ci95": [
+      0.5694,
+      0.7959
+     ]
+    },
+    "deployed cnn_lstm_24h": {
+     "point": 0.6032,
+     "ci95": [
+      0.4397,
+      0.7234
+     ]
+    }
+   },
+   "diff": {
+    "LSTM forecast  \u2212  LSTM noweather": {
+     "point": -0.0711,
+     "ci95": [
+      -0.1131,
+      -0.0336
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  baseline csi_persistence": {
+     "point": -0.1377,
+     "ci95": [
+      -0.1984,
+      -0.0823
+     ],
+     "p_le_0": 1.0
+    },
+    "LSTM forecast  \u2212  deployed baseline_24h": {
+     "point": 0.0183,
+     "ci95": [
+      -0.0831,
+      0.1319
+     ],
+     "p_le_0": 0.405
+    },
+    "deployed baseline_24h  \u2212  baseline csi_persistence": {
+     "point": -0.156,
+     "ci95": [
+      -0.2895,
+      -0.0686
+     ],
+     "p_le_0": 1.0
+    }
+   }
+  },
+  "by_season": {
+   "monsoon": {
+    "n": 615,
+    "days": 12,
+    "baseline persistence": {
+     "skill": -0.07,
+     "nMAE": 0.23
+    },
+    "baseline same_time_yesterday": {
+     "skill": -2.583,
+     "nMAE": 0.436
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.211
+    },
+    "LSTM forecast": {
+     "skill": -0.366,
+     "nMAE": 0.273
+    },
+    "LSTM noweather": {
+     "skill": -0.279,
+     "nMAE": 0.27
+    },
+    "deployed baseline_24h": {
+     "skill": -1.167,
+     "nMAE": 0.379
+    },
+    "deployed guided_24h": {
+     "skill": -0.882,
+     "nMAE": 0.345
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -1.45,
+     "nMAE": 0.402
+    }
+   },
+   "post-monsoon": {
+    "n": 493,
+    "days": 12,
+    "baseline persistence": {
+     "skill": -0.136,
+     "nMAE": 0.192
+    },
+    "baseline same_time_yesterday": {
+     "skill": -5.279,
+     "nMAE": 0.467
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.161
+    },
+    "LSTM forecast": {
+     "skill": -1.384,
+     "nMAE": 0.308
+    },
+    "LSTM noweather": {
+     "skill": -0.684,
+     "nMAE": 0.264
+    },
+    "deployed baseline_24h": {
+     "skill": -1.406,
+     "nMAE": 0.321
+    },
+    "deployed guided_24h": {
+     "skill": -1.892,
+     "nMAE": 0.346
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -2.835,
+     "nMAE": 0.419
+    }
+   },
+   "winter": {
+    "n": 177,
+    "days": 5,
+    "baseline persistence": {
+     "skill": -1.077,
+     "nMAE": 0.078
+    },
+    "baseline same_time_yesterday": {
+     "skill": -0.352,
+     "nMAE": 0.058
+    },
+    "baseline csi_persistence": {
+     "skill": 0.0,
+     "nMAE": 0.045
+    },
+    "LSTM forecast": {
+     "skill": -0.868,
+     "nMAE": 0.07
+    },
+    "LSTM noweather": {
+     "skill": 0.188,
+     "nMAE": 0.044
+    },
+    "deployed baseline_24h": {
+     "skill": -7.489,
+     "nMAE": 0.159
+    },
+    "deployed guided_24h": {
+     "skill": -6.215,
+     "nMAE": 0.144
+    },
+    "deployed cnn_lstm_24h": {
+     "skill": -7.669,
+     "nMAE": 0.156
+    }
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # NZ-Edge: system design (as built)
 
-*Last updated 2026-11-20. Describes what runs on the QIDK today. For current status and what comes next, see [STATUS.md](STATUS.md). For how the dashboard's map, Net zero page and assistant work in detail, see [qidk_export/dashboard/HOW_IT_WORKS.md](qidk_export/dashboard/HOW_IT_WORKS.md).*
+*Last updated 2026-11-21. Describes what runs on the QIDK today. For current status and what comes next, see [STATUS.md](STATUS.md). For how the dashboard's map, Net zero page and assistant work in detail, see [qidk_export/dashboard/HOW_IT_WORKS.md](qidk_export/dashboard/HOW_IT_WORKS.md).*
 
 ---
 
@@ -69,8 +69,13 @@ Runs inside the Bun server when `LIVE=1`. One cycle per 15-minute bin, 2 minutes
 | Backfill | After start-up or a model switch: re-forecast the last 24 h from past windows (history only, never events) | `loop.ts` `backfill` |
 | Catch-up | After an outage or restart (last checked bin saved in `last_bin.json`): every missed bin, up to 24 h, is checked as the cycle would have; flags become events marked **late** (no banner, shown as "found after an outage"). It warms the NPU runners first (since 19 Nov), so 24 h of catch-up takes ~1 min | `loop.ts` `catchUp` |
 | Fault injection | `POST /api/live/inject {signal, kind, steps}` alters the next 1–4 actual readings (UI only) | `loop.ts` `requestInject` |
+| Weather (since 21 Nov; used by the grid shadow since 27 Nov) | Own timer, every 30 min (5 min after a failure): Open-Meteo forecast (`minutely_15` + `hourly`, `past_days=1`, `forecast_days=2`) and previous-runs (`*_previous_day1`), aligned exactly as the training data (IST, value at *t* = (*t* − 15 min, *t*]; hourly → its four bins; `anom_*_d1` from `data/clim_normals_doy.csv`); parity with the Python builder checked (`forecast_2025/live_weather_parity.py`, 0 difference). Used by the grid LightGBM shadow (below). Needs internet: directly (Wi-Fi; through its own DNS lookup on the board, §9.2), or since 27 Nov over the laptop's USB relays for the two Open-Meteo hosts (§9.2); route and errors under `weather` in `/api/live/status` | `weather.ts` |
+| Grid LightGBM shadow (live since 27 Nov 22:11 IST) | Every cycle: the 1 h LightGBM's forecast for the checked bin made 1 h earlier (`grid_1h_lgbm`, flagged with its own limits from `models/grid_lgbm/meta.json`), the 24 h model's made a day earlier (`grid_24h_lgbm`), and the same 1 h trees on the HTP (`grid_1h_lgbm_npu`, experimental) as shadow points; never flags live. Inputs built exactly as training (`gridfeat.ts`: bins labelled by their end, 8 days of SB00 history fetched at start-up, 2026 calendar, clear-sky, weather); trees evaluated in float64 (`lgbm.ts`). Status block `grid_lgbm` | `gridshadow.ts`, `gridfeat.ts`, `lgbm.ts` |
 
-Files on the board (`/data/local/tmp/nz_live/live/`): `events.jsonl`, `history.jsonl`, `shadow.jsonl`, `active_models.json`.
+Files on the board (`/data/local/tmp/nz_live/live/`): `events.jsonl`, `history.jsonl`, `shadow.jsonl`, `active_models.json`,
+`weather_latest.json` (the last fetch, all bins), `weather.jsonl` (per fetch: the next 26 h as known then, ~50 kB).
+Static inputs (`/data/local/tmp/nz_live/data/`, from `nz_live/data/`): `clearsky_2026.csv` (clear-sky GHI and sun
+zenith, 15-min, 2026), `clim_normals_doy.csv` (ERA5 2015–2024 daily normals by day of year).
 
 **Resident runner** ([nz_live/runner/nz_runner](nz_live/runner/nz_runner)): Qualcomm's SDK SampleApp, with a `serveOnce` method that executes an input list without freeing the finalized graphs, and a stdin loop (`NZ_SERVE=1`): `<input_list> <output_dir>` → `OK <µs>`. Built with the SDK image's NDK; binary at `nz_live/bin/nz_runner` on the board. `nz_dashboard` forks one per model (`/api/warm`), feeds it requests, and a reaper thread stops idle ones. Start-up ~1.8 s per model, ~3–5 ms per window, output identical to `qnn-net-run` (47.5 dB vs FP32).
 
@@ -103,15 +108,17 @@ The built-in models (`all_sensors_1h`, `all_sensors_24h`, `single_node`) keep th
 
 **Limits in `meta.json`.** Since 20 Nov the local copies of all six registered models' `meta.json` carry grid limits
 refitted on API data (`anomaly`), with the 2025 ones kept as `anomaly_2025` (`datasets/api_2026/apply_api_limits.py`,
-`--undo` restores). The board still has the 2025 limits until they are pushed (§9.4); with those, every model flags
-3–14 % of normal API readings instead of ≤ 3 % ([datasets/api_2026/README.md](datasets/api_2026/README.md)).
+`--undo` restores). On the board since 21 Nov 16:30 IST; with the 2025 limits every model flagged 3–14 % of normal API
+readings instead of ≤ 3 % ([datasets/api_2026/README.md](datasets/api_2026/README.md)).
 
 **How good these models are.** The R² above is each model's own +15-minute score. Scored on the identical 2025 test
 weeks as the new models (20 Nov), the default `all_sensors_1h` is no better than persistence at +1 h on grid (0.862 vs
 0.866); see [STATUS.md](STATUS.md).
 
-**New models (20 Nov, `forecast_2025/`) are not in the registry.** They take different inputs (`past` / `future` /
-`node`, with weather, clear-sky and calendar) that the live loop doesn't build yet:
+**New models (20 Nov, `forecast_2025/`) are not in the registry** (not switchable). Grid (decided 27 Nov): LightGBM on
+the board CPU, run by the live loop itself in shadow mode (§4, `models/grid_lgbm/`); the same trees on the HTP as an
+experiment (`models/grid_1h_lgbm_npu/`, in `registry.txt` only, so `nz_dashboard` can run it but it is never warmed or
+switchable). Solar: the fused LSTM on the NPU, not live yet (STATUS item 38). Inputs:
 [forecast_2025/LIVE_INPUTS.md](forecast_2025/LIVE_INPUTS.md).
 
 **Switching.** On the Live page's Grid card, or `POST /api/live/models {signal, model}` (UI only; the assistant can list models but never switch them). The loop loads the meta, saves the choice in `active_models.json` (it survives restarts), re-forecasts the last 24 h with the new model, and uses it from the next cycle.
@@ -138,7 +145,12 @@ weeks as the new models (20 Nov), the default `all_sensors_1h` is no better than
 
 ## 7. Assistant
 
-Qwen3-4B (Q4_0, llama.cpp, 6 threads on the board's CPU; ~6 tok/s; 13–39 s per answer). It answers only by calling tools:
+Qwen3-4B (Q4_0, llama.cpp, 6 threads on the board's CPU; measured 21 Nov: reads prompts at ~70 tokens/s, writes at ~20 tokens/s on a short context and ~9 at 2,000 tokens; answers wait 41–77 s when the ~2,100–2,600-token prompt isn't cached, e.g. after a restart or a page switch; plan: [plan_21112026.md](archive/plan_21112026.md)). Prompt layout (since 21 Nov, `src/lib/server/assistant.ts`): system prompt + tool definitions first, identical on
+every request so llama-server keeps them cached; the page sentence goes just before the question; a warm-up request
+fills the cache when the dashboard starts and after 10 idle minutes. Measured with `nz_live/scripts/assistant_bench.py`
+(12 questions incl. page switches): first tool call after a cold start or page switch 49–60 s → 6–12 s; prompt
+tokens read 17,117 → 8,274; total 816 → 655 s; tool choice unchanged (11/12). What remains is reading tool results
+(up to ~2,400 tokens) and writing (~5 tokens/s at these context lengths). It answers only by calling tools:
 * **6 database tools:** `data_overview`, `search_nodes`, `get_node`, `get_stats`, `compare_nodes`, `show_node` (on the map)
 * **`net_zero`:** net-zero calculator
 * **5 live tools:** `live_status` (says which model forecasts), `recent_anomalies`, `explain_anomaly`, `list_models`, `model_results` (accuracy vs the baselines, live and 2025; input importance)
@@ -159,6 +171,8 @@ The prompt routes by keywords and requires a tool call. It never calls a flag a 
 | Persistence | Every model vs persistence and same-time-yesterday (`nz_live/scripts/offline_results.py`) | 2025 +15 min: persistence wins (Grid 0.937 vs best model 0.936); models win for 1 h solar (+0.45) and 24 h grid; yesterday wins 24 h solar |
 | Runner | Resident vs one-shot | 3–5 ms vs ~1.8 s per window; same output |
 | M4 | Natural grid flag rate on the full API history (1 Jan–19 Nov 2026), every registered model (`datasets/api_2026/m4_flag_rates.py`, 20 Nov) | **All fail with 2025 limits** (3.4–13.7 %; default 9.1 %); all pass with API-fitted limits (0.8–2.2 %), not yet on the board |
+| Grid LightGBM parity (27 Nov) | `gridfeat.ts` + `lgbm.ts` on the raw API readings vs the training pipeline (`forecast_2025/d2_gridfeat_export.py`), every API origin (`scripts/gridfeat_parity.ts`, runs under `node --experimental-strip-types`) | Identical predictions, 31k origins, 1 h and 24 h |
+| A2 with the grid shadow (27 Nov, under Node) | Replay as A2 with `gridshadow.ts` | 1,371 cycles, no errors; `grid_1h_lgbm` R² 0.713 (weather off), 1.8 % flagged; deployed-model verdicts unchanged (grid 21 both / 20 only verify.py, same with the old loop: verify.py's stored verdicts predate the API-fitted limits) |
 | Identical-row comparison | Registered models vs the 20 Nov models and baselines on the 2025 test weeks (`forecast_2025/e1_compare.py`) | Default no better than persistence at +1 h grid (0.862 vs 0.866) |
 
 ## 9. Operations
@@ -209,11 +223,29 @@ echo '{"ip-forward-no-drop": true}' | sudo tee /etc/docker/daemon.json
 sudo systemctl restart docker
 ```
 
+**Route 1b: a second Wi-Fi network, `LanIsDown` (since 27 Nov).** Saved on the board next to `QIDK_DevNet` (WPA2/WPA3
+access point, 10.42.0.0/24, board 10.42.0.28 on 27 Nov), so the board has Wi-Fi when the laptop is itself a client
+there instead of running its hotspot (one Wi-Fi card can't do both). It reaches the campus API and the internet without
+the laptop's forwarding, so the Docker rules above don't matter on it. Android joins whichever saved network is in
+range. Added with `adb root`, then `cmd wifi connect-network LanIsDown wpa2 <password>` (the shell user may not run
+it; `adb root` restarts adbd, and `nz-usb-uplink` re-adds the reverses within 10 s).
+
+**DNS on the board (27 Nov).** Android has no `/etc/resolv.conf`, and the board's Bun is a musl build, so `fetch` and
+`dns.lookup` in the dashboard server always fail with `EAI_AGAIN` (the board's own `curl` works: it uses Android's
+resolver). That is why the weather recorder never fetched directly, even on the hotspot. Since 27 Nov `weather.ts`
+retries such failures by asking DNS servers itself (c-ares: `NZ_DNS`, default `1.1.1.1,8.8.8.8,10.42.0.1`) and
+connecting to the address with the real hostname as SNI and for the certificate check; `/api/live/status` then shows
+`weather.route: "direct (own DNS)"`. The campus API is addressed by IP and isn't affected; anything new in the server
+that fetches a hostname needs the same treatment.
+
 **Route 2: USB fallback (since 19 Nov).** On the board `127.0.0.1:19999` → `adb reverse` over the cable → laptop
 `127.0.0.1:19999` → `socat` → API. [nz_live/laptop/usb_uplink.sh](nz_live/laptop/usb_uplink.sh) runs the relay and
 re-adds the reverse after a replug (every 10 s), as the systemd **user** service `nz-usb-uplink.service`
 ([unit](nz_live/laptop/nz-usb-uplink.service), installed in `~/.config/systemd/user/`, enabled). The laptop opens the
-API connection itself, so Docker's `FORWARD` drop doesn't affect it. It carries the API only, not the internet.
+API connection itself, so Docker's `FORWARD` drop doesn't affect it. It carries the API, and since 27 Nov the two
+Open-Meteo hosts for the weather recorder (board `127.0.0.1:19443` → `api.open-meteo.com:443`, `:19444` →
+`previous-runs-api.open-meteo.com:443`; plain TCP relays, TLS end to end: `weather.ts` sends the real hostname as SNI
+and checks the certificate against it). Nothing else of the internet.
 Needs the cable, adb authorized, and the laptop awake on a campus network.
 
 **How the loop chooses.** `LIVE_API` (comma-separated; `start.sh` sets `http://10.2.203.214:9999,http://127.0.0.1:19999`,
@@ -243,9 +275,18 @@ adb over Wi-Fi isn't enabled (`adb tcpip 5555` was denied on 16 Nov), so board-s
 | Laptop | `DOCKER-USER` iptables rules (above) | gone after a reboot / firewalld reload |
 | Laptop | `nz-usb-uplink.service` (systemd user service) | `systemctl --user disable --now nz-usb-uplink; rm ~/.config/systemd/user/nz-usb-uplink.service` |
 | Board | Joined `QIDK_DevNet` (saved network) | `adb root; adb shell cmd wifi forget-network <id>` |
+| Board | Joined `LanIsDown` (saved network, 27 Nov; network id 18 then) | `adb root; adb shell cmd wifi forget-network 18` (check the id with `cmd wifi list-networks`) |
 | Board | `settings put global captive_portal_mode 0` (else Android marks the intranet-only hotspot "no internet" and won't rejoin after a reboot; checked 20 Nov: `0`) | `adb shell settings put global captive_portal_mode 1` |
 | Board | Boot service `/system/etc/init/nz_live.rc` ([nz_live/board/nz_live.rc](nz_live/board/nz_live.rc)): runs `/data/local/tmp/nz_live/start.sh` as `shell` on `sys.boot_completed=1` | `adb root && adb remount && adb shell rm /system/etc/init/nz_live.rc && adb reboot` |
 | Board | `start.sh` lists both API routes (old copy `start.sh.bak-19nov`) | copy the backup back |
+| Board | Dashboard build with the weather recorder (21 Nov); previous build kept as `nz_live/dashboard/build.bak-21nov` | swap the folders back and kill the dashboard child (§9.4) |
+| Board | API-fitted anomaly limits in the 6 `meta.json` (21 Nov) | `python3 datasets/api_2026/apply_api_limits.py --undo`, then push as in §9.4 |
+| Laptop | `usb_uplink.sh` also relays Open-Meteo (27 Nov; `EXTRA=""` turns it off) | remove the `EXTRA` relays from the script, restart the service |
+| Board | `models/registry.txt`: line `grid_1h_lgbm_npu 1 …` + `models/grid_1h_lgbm_npu/` (NPU trees, 27 Nov; backup `registry.txt.bak-27nov`); nz_dashboard restarted | copy the backup back, kill the `nz_dashboard` child (the supervisor restarts it) |
+| Board | `models/grid_lgbm/` (grid LightGBM + limits) and `data/campus_calendar_2026.csv` (27 Nov); used by the 27 Nov build | `adb shell rm -r …` |
+| Board | Dashboard build of 27 Nov 22:11 IST (grid LightGBM shadow, weather over USB, own-DNS weather fix); the 21 Nov build kept as `nz_live/dashboard/build.prev` | swap the folders back and kill the dashboard child (§9.4) |
+| Laptop | Bun 1.4.4 (same as the board) in `~/.bun/bin/bun` (27 Nov, release zip, SHA-256 checked); not on `PATH` | `rm -r ~/.bun/bin` |
+| Board | `nz_live/data/` (clear-sky 2026, climate normals); `nz_aimet/<stem>/` test packages from `forecast_2025` (21 Nov) | `adb shell rm -r …` (nothing live reads the test packages) |
 
 ### 9.4 Routine tasks
 
@@ -254,15 +295,15 @@ adb over Wi-Fi isn't enabled (`adb tcpip 5555` was denied on 16 Nov), so board-s
 | Is everything up? | `adb shell curl -s http://127.0.0.1:5173/api/live/status` (`api.ok`, `api.route`, `npu.ok`, `next_check`); ports :8080 / :8090 `/health` / :5173 |
 | Restart everything | `adb root; adb shell stop nz_live; adb shell start nz_live; adb unroot` |
 | Logs (board) | `/data/local/tmp/nz_live/logs/{supervisor,nz_dashboard,llama-server,dashboard}.log` |
-| USB route status / logs | `systemctl --user status nz-usb-uplink`; `adb reverse --list` shows `tcp:19999`; `journalctl --user -u nz-usb-uplink` |
-| Deploy a dashboard build | `bun --bun vite build`; push `build/` to `nz_live/dashboard/build.new`, swap, `kill $(cat nz_live/run/dashboard.child.pid)` (the supervisor restarts it; history is backfilled) |
+| USB route status / logs | `systemctl --user status nz-usb-uplink`; `adb reverse --list` shows `tcp:19999`, `tcp:19443`, `tcp:19444`; `journalctl --user -u nz-usb-uplink` |
+| Deploy a dashboard build | `PATH=~/.bun/bin:$PATH bun run check && bun run build` in `qidk_export/dashboard` (Bun, not Node: the server imports `bun:` modules); push `build/` to `nz_live/dashboard/build.new`, swap, `kill $(cat nz_live/run/dashboard.child.pid)` (the supervisor restarts it; history is backfilled) |
 | Add a switchable model | its QNN `libw8a16.so` / `libfp32.so` + `meta.json` in `nz_live/models/<id>/`; a line in `registry.txt`; an entry in `registry.json`; restart `nz_dashboard` (kill its child pid) |
 | Push changed anomaly limits (e.g. the API-fitted ones from `datasets/api_2026/apply_api_limits.py`) | `adb push nz_live/models/<id>/meta.json /data/local/tmp/nz_live/models/<id>/` for the 5 switchable models; `adb push aimet_quantization/dashboard/www/data/all_sensors_1h/meta.json /data/local/tmp/nz_aimet/dashboard/www/data/all_sensors_1h/`; then restart the Bun dashboard (`kill $(cat /data/local/tmp/nz_live/run/dashboard.child.pid)`): the live loop caches each model's `meta.json` in memory |
 | Undo the boot service | see §9.3 |
 
 ## 10. Known limits
 
-* The laptop is still the only way to the API: over the hotspot (whose forwarding rule is lost on a laptop reboot until the `daemon.json` fix is applied) or, since 19 Nov, over the USB fallback. Both stop if the laptop sleeps.
+* The board reaches the API over the laptop hotspot (whose forwarding rule is lost on a laptop reboot until the `daemon.json` fix is applied), over the second saved network `LanIsDown` (27 Nov, no laptop needed), or over the USB fallback. The hotspot and USB routes stop if the laptop sleeps.
 * 4 of 11 campus-model inputs aren't served (neighbour copies / zero); campus solar and KH04 room load ("Demand") can't be checked live.
 * Grid −40 % faults at morning load fall inside the limit.
 * The one-shot `qnn-net-run` (used when no runner is warm) often crashes with SIGSEGV while exiting, after writing its output: harmless to results, but it leaves a crash report each time. The live loop avoids it by warming runners before each cycle and before catch-up (`archive/worklogs/WORKLOG_2026-11-19.md` §3).

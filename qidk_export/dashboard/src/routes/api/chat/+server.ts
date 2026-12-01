@@ -3,52 +3,10 @@
 // every number it gives comes from campus.sqlite.
 import { json } from '@sveltejs/kit';
 import { runTool, TOOL_SPECS } from '#lib/server/tools.ts';
+import { buildMessages, markChat, SLM_URL, type Msg, type ToolCall } from '#lib/server/assistant.ts';
 import type { RequestHandler } from './$types';
 
-const SLM_URL = (process.env.SLM_URL ?? 'http://127.0.0.1:8090/v1').replace(/\/$/, '');
 const MAX_ROUNDS = 6;
-
-const SYSTEM = `You are the assistant inside a dashboard of sensor data from the IIIT Hyderabad campus.
-Everything you know about the campus comes from one database, which you can only read through the tools.
-
-Rules:
-- For any fact or number about nodes or their data, call a tool first. Never invent a number, a month or a reason.
-- Only state what a tool result says. If the tools cannot answer, say so.
-- Never say data is missing unless a tool result says so. If a result does not cover what was asked, call the tool again.
-- To compare two periods, call get_stats once covering both with group_by "month", or once per period.
-- Node IDs look like EM-CR-SB00-00. If you are not sure of an ID, call search_nodes.
-- The database is historical, mostly the year 2025. Only about 13 nodes have a full year of real data.
-- Separately, there is LIVE data: the campus API (synthetic 2026 data replayed in real time), checked every 15 minutes by forecasting models on the board's NPU. Only the live tools (live_status, recent_anomalies, explain_anomaly) see it. Say "live" when you use them.
-- A live anomaly flag means a reading was far from the forecast. It is NOT proof of a fault: never call it a fault or a failure. If the tool says it was injected, say it was a demo fault.
-- If the live tools show no flags in the period asked about, say plainly that there is no flag; don't describe a flag that doesn't exist (as "not a real fault" or otherwise).
-- Use real ("measured") data unless the user asks for synthetic data.
-- If a tool result has a unit_warning or a caveat, pass it on in one short sentence.
-- Answer in at most four short plain sentences, with units. No markdown, no tables, no lists.
-
-Which tool for which question:
-- "How much / when / average / peak / highest / compare months or hours" of power, energy, voltage, solar: get_stats. Use group_by "hour" for time of day, "month" for time of year, "weekday" for day of week.
-- Campus-wide electricity use: get_stats on node EM-CR-SB00-00 with value "GDPower".
-- "What is this node", "what does it measure", "how much data": get_node.
-- "Which nodes", "find", "list": search_nodes.
-- "Which node has the most / least", ranking or comparing nodes: compare_nodes.
-- Anything about water, air quality, weather, rooms or poles: search_nodes with that type first. Those nodes exist but mostly have only a few data points.
-- "What data exists", "how many sensors": data_overview. Never use data_overview for power or usage questions.
-- Net zero, carbon, CO2, emissions, trees, or "what if we add more solar": net_zero.
-- "Show", "open", "go to" a node: show_node.
-- "Now", "right now", "currently", "latest", "live", "next hour", "forecast": live_status.
-- "Which model", "how accurate", "compare the models", "NPU speed": list_models.
-- "Results", "better than persistence", "baseline", "skill", "is the forecast worth it", "which inputs matter": model_results.
-- "Anomaly", "alert", "flag", "unusual", "anything wrong", "what happened": recent_anomalies, then explain_anomaly for the one asked about.
-- "Why was it flagged", "is it a fault", "explain": explain_anomaly. Pass on its what_it_means sentences.
-
-Useful nodes:
-- EM-CR-SB00-00: the campus substation. Its value "GDPower" is the whole campus's grid power in kW.
-- EM-CR-SB00-01: the diesel generators (G1Power, G2Power).
-- SR-EM-KH04-00, -01, -02: air-conditioning meters on the 4th floor of Kohli Research Block.
-- SL-...: solar inverters and meters (Nilgiri = NI, Palash = PL, Vindhya = VN).`;
-
-interface Msg { role: string; content: string | null; tool_calls?: ToolCall[]; tool_call_id?: string }
-interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
 
 export const GET: RequestHandler = async () => {
 	try {
@@ -135,7 +93,8 @@ export const POST: RequestHandler = async ({ request }) => {
 		: body.context?.page === '/results' ? 'The user is on the "Results" page: model accuracy against the persistence and same-time-yesterday baselines, live shadow-mode scores, and which inputs the models rely on. Use model_results.'
 		: body.context?.page === '/npu' ? 'The user is on the "NPU lab" page (replays, benchmarks and single NPU runs of the forecasting models).'
 		: 'The user is on the "Live" page: live NPU forecasts and anomaly flags for campus grid draw and the Palash solar plant. Use the live tools.';
-	const messages: Msg[] = [{ role: 'system', content: `${SYSTEM}\n\n${where}` }, ...history];
+	const messages: Msg[] = buildMessages(history, where);
+	markChat();
 
 	const last = history[history.length - 1]?.content ?? '';
 	const isQuestion = last.includes('?') || last.trim().split(/\s+/).length > 3;

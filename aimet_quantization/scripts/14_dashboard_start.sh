@@ -3,6 +3,10 @@
 #   scripts/14_dashboard_start.sh            push (if changed), (re)start server on the QIDK, adb forward, open browser
 #   scripts/14_dashboard_start.sh --stop     stop the server
 # Then open http://localhost:8080 (also reachable at http://<QIDK-Wi-Fi-IP>:8080 on the same network).
+# Since the live system (nz_live, 16 Nov) its supervisor runs nz_dashboard on :8080 and restarts it. If that one is
+# alive, this script leaves it alone (no kill, no push, no restart: the live loop's NPU calls go through it) and only
+# sets up the port forward (STATUS item 25, 21 Nov). Stop the live system with nz_live/start.sh --stop first to use the
+# old standalone setup.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 AQ="$(cd "$HERE/.." && pwd)"
@@ -12,6 +16,18 @@ D=/data/local/tmp/nz_aimet
 adbr() { local i; for i in 1 2 3; do adb -s "$SERIAL" "$@" && return 0
   adb kill-server >/dev/null 2>&1; adb start-server >/dev/null 2>&1; timeout 60 adb wait-for-device || true; done; return 1; }
 
+LIVE_PID=$(adbr shell "cat /data/local/tmp/nz_live/run/nz_dashboard.pid 2>/dev/null" | tr -d '\r' || true)
+if [ -n "$LIVE_PID" ] && adbr shell "kill -0 $LIVE_PID 2>/dev/null"; then
+  if [ "${1:-}" = "--stop" ]; then
+    echo "nz_dashboard belongs to the live system (supervisor pid $LIVE_PID): not stopped. Use nz_live/start.sh --stop."
+    exit 0
+  fi
+  adbr forward tcp:$PORT tcp:8080 >/dev/null
+  curl -sf "http://localhost:$PORT/api/status" && echo
+  echo "Dashboard (live system's nz_dashboard, left running):  http://localhost:$PORT   (USB)"
+  [ "${NO_BROWSER:-0}" = 1 ] || (xdg-open "http://localhost:$PORT" >/dev/null 2>&1 &)
+  exit 0
+fi
 adbr shell "pkill nz_dashboard" >/dev/null 2>&1 || true
 if [ "${1:-}" = "--stop" ]; then echo "stopped"; exit 0; fi
 

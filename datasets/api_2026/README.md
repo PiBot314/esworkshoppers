@@ -77,3 +77,12 @@ Summary: `api_limits_applied.json`.
   For detection use `guided_h4` (70 % of −40 % faults, 2.2 % false flags).
 * The API data are synthetic; these limits calibrate the live demo, not the real campus. Refit when real data
   replaces the feed.
+
+## Training-format table, detector choice and parity data (27 Nov)
+
+* `api_train_format.parquet` (not in git): the API history rebuilt like the 2025 training table by
+  [forecast_2025/api_frame.py](../../forecast_2025/api_frame.py) (bins labelled by their end, gaps ≤ 1 h filled, weather,
+  2026 calendar, clear-sky); used by `d1_detector_api.py` (detector choice, STATUS item 31) and
+  `d3_grid_lgbm_package.py` (the grid LightGBM's limits).
+* `parity/` (not in git, ~20 MB): reference feature rows and predictions from `d2_gridfeat_export.py` for the live
+  builder's test `qidk_export/dashboard/scripts/gridfeat_parity.ts`.

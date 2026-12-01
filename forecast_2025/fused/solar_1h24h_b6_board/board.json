@@ -1,0 +1,11 @@
+{
+ "stem": "solar_1h24h",
+ "batch": 6,
+ "calls": 8,
+ "windows": 48,
+ "sqnr_vs_fp32_db": [
+  52.69,
+  46.38
+ ],
+ "pass_44dB": true
+}

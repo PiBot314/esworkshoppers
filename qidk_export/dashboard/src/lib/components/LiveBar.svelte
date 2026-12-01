@@ -7,7 +7,7 @@
 
 	interface Ev { id: number; time: string; signal: 'grid' | 'pl00'; label: string; actual_kW: number; forecast_kW: number; flagged: boolean; injected: string | null; late?: boolean }
 	interface Status {
-		enabled: boolean; api: { ok: boolean; error: string | null }; npu: { ok: boolean; variant: string | null; last_ms: number | null; error: string | null };
+		enabled: boolean; api: { ok: boolean; error: string | null; route?: string | null }; npu: { ok: boolean; variant: string | null; last_ms: number | null; error: string | null };
 		now: string | null; last_reading_checked: string | null; next_check: string | null;
 		minutes_since_last_reading: Record<string, number | null>; last_24h: { natural_flags: number; injected_faults: number };
 		pending_injection: Record<string, { kind: string; left: number }>;

@@ -7,6 +7,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path';
 import { actuals, buildFrames, ESTIMATED_INPUTS, featureMatrix, istHour, NODES, STEP, windowAt, type Frames, type ModelMeta, type Reading } from './features.ts';
 import { check, inject, type FaultKind } from './detect.ts';
+import { startWeather, weatherStatus } from './weather.ts';
+import { gridShadowStatus, ingest as ingestGrid, LABELS as GRID_LGBM_LABELS, markHistory, needsHistory, shadowCycle } from './gridshadow.ts';
 
 // Routes to the campus API, tried in order at the start of every cycle; the first that answers is used for the whole
 // cycle. Default: direct (Wi-Fi: campus network or the laptop hotspot), then USB (`adb reverse tcp:19999` to a relay on
@@ -29,6 +31,7 @@ const WARM_TTL = 45; // s without requests after which a runner exits
 const IST = 19800;
 const MODELS_DIR = process.env.MODELS_DIR ?? '/data/local/tmp/nz_live/models'; // registry.json + <id>/meta.json
 const BUILTIN = ['all_sensors_1h', 'all_sensors_24h', 'single_node'];
+const DATA_DIR = process.env.LIVE_DATA ?? '/data/local/tmp/nz_live/data'; // calendar, clear-sky, normals (as weather.ts)
 
 export type Signal = 'grid' | 'pl00';
 /** Default model per signal; the active one is state (switchable, persisted in LIVE_DIR/active_models.json). */
@@ -152,6 +155,30 @@ async function fetchNew(now: number) {
 		list.sort((a, b) => a.t - b.t);
 		while (list.length && list[0].t < now - KEEP) state.seen[node].delete(list.shift()!.t);
 	}
+}
+
+/** 8 days of SB00 readings for the grid LightGBM shadow (y_week), fetched once a day at a time; the loop's own
+ *  fetches keep it current. Failures only delay the shadow model (its week-ago input stays NaN). */
+async function fetchGridHistory(now: number) {
+	const node = 'EM-CR-SB00-00', from = now - (8 * 86400 + 2 * 3600);
+	for (let a = from; a < now; a += 86400) {
+		const q = new URLSearchParams({ from: isoIst(a), to: isoIst(Math.min(now, a + 86400)), node_id: node });
+		const body = (await getJson(`${API}/verticals/all/temporal?${q}`, 60000)) as Record<string, { data: Record<string, unknown>[] }>;
+		const rows = (Object.values(body)[0]?.data ?? []).map((row) => ({ t: Date.parse(String(row.created_at)) / 1000, row })).filter((r) => Number.isFinite(r.t));
+		ingestGrid(rows, now);
+	}
+	markHistory(from);
+	log('grid LightGBM shadow: 8 days of SB00 history loaded');
+}
+
+/** One packed run of the experimental NPU trees (gridshadow.ts); separate from runNpu so it never touches state.npu. */
+async function runNpuPacked(model: string, packed: Float32Array) {
+	const r = await fetch(`${NPU}/api/run?model=${model}&variant=aimet_w8a16`, {
+		method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: packed.buffer as ArrayBuffer, signal: AbortSignal.timeout(60000)
+	});
+	const j = (await r.json()) as { ok: boolean; out?: number[]; execute_us?: number; error?: string };
+	if (!j.ok || !j.out) throw new Error(j.error ?? `HTTP ${r.status}`);
+	return { out: j.out, npu_ms: j.execute_us != null && j.execute_us >= 0 ? j.execute_us / 1000 : null };
 }
 
 async function runNpu(model: string, win: Float32Array): Promise<Omit<Forecast, 'end' | 'out_W'> & { out: number[] }> {
@@ -396,6 +423,8 @@ async function cycle() {
 		const now = apiNow();
 		await fetchNew(now);
 		state.api = { ok: true, error: null };
+		ingestGrid(state.raw['EM-CR-SB00-00'], now);
+		if (needsHistory(now)) try { await fetchGridHistory(now); } catch (e) { log('grid LightGBM history fetch failed:', e instanceof Error ? e.message : String(e)); }
 		const T = Math.floor(now / STEP) * STEP - STEP; // start of the last complete bin
 		if (state.lastBin != null && T - state.lastBin > STEP) {
 			try { await catchUp(T); } catch (e) { log('catch-up failed:', e instanceof Error ? e.message : String(e)); }
@@ -463,6 +492,10 @@ async function cycle() {
 				}
 			}
 			baselines(act, bT, T, false);
+			// the new grid forecaster (LightGBM, board CPU) and its NPU experiment: shadow only (gridshadow.ts)
+			try {
+				for (const p of await shadowCycle(T, MODELS_DIR, DATA_DIR, runNpuPacked)) addShadow({ signal: 'grid', t: T, ...p });
+			} catch (e) { log('grid LightGBM shadow failed:', e instanceof Error ? e.message : String(e)); }
 		}
 		state.lastBin = T;
 		saveLastBin(T);
@@ -495,6 +528,7 @@ export function startLive() {
 	if (!enabled() || state.started) return;
 	state.started = true;
 	mkdirSync(DIR, { recursive: true });
+	startWeather(DIR); // own timer; recorded only, no model uses it yet (weather.ts)
 	const f = join(DIR, 'events.jsonl');
 	if (existsSync(f)) {
 		for (const line of readFileSync(f, 'utf8').split('\n')) {
@@ -545,7 +579,9 @@ export function liveStatus() {
 		latest: state.latest,
 		models: activeModelsInfo(),
 		last_24h: { natural_flags: day.filter((e) => e.flagged && !e.injected).length, injected_faults: day.filter((e) => e.injected).length },
-		pending_injection: state.pending
+		pending_injection: state.pending,
+		weather: weatherStatus(),
+		grid_lgbm: gridShadowStatus()
 	};
 }
 
@@ -623,7 +659,7 @@ export async function switchModel(signal: Signal, model: string) {
  */
 export function liveResults(hours = 24) {
 	const all = listModels();
-	const label = (id: string) => BASELINES[id] ?? all.find((m) => m.id === id)?.label ?? id;
+	const label = (id: string) => BASELINES[id] ?? GRID_LGBM_LABELS[id] ?? all.find((m) => m.id === id)?.label ?? id;
 	const out = {} as Record<Signal, { label: string; hours: number; from: string | null; to: string | null; rows: unknown[] }>;
 	for (const sig of Object.keys(SIGNALS) as Signal[]) {
 		const newest = Math.max(state.history[sig].at(-1)?.t ?? 0, ...state.shadowHist.filter((q) => q.signal === sig).slice(-20).map((q) => q.t));

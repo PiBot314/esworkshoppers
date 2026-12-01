@@ -38,7 +38,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$FINAL:/local:z" "$I
   set -eo pipefail
   export PATH=\$ANDROID_NDK_ROOT:\$PATH
   cd /local/$REL
-  qnn-onnx-converter --input_network /local/forecast_2025/fused/$S.onnx --expand_lstm_op_structure --preserve_io layout \
+  qnn-onnx-converter --input_network /local/forecast_2025/fused/$S.onnx --no_simplification --expand_lstm_op_structure --preserve_io layout \
      $DIMS --input_list /local/$RELEMU/raw_cal.txt --act_bitwidth 16 --weights_bitwidth 8 --bias_bitwidth 32 \
      --use_per_row_quantization --enable_per_row_quantized_bias --output_path $S.cpp > conv.log 2>&1
   qnn-model-lib-generator -c $S.cpp -b $S.bin -o lib -t aarch64-android > libgen.log 2>&1

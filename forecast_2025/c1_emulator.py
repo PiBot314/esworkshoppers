@@ -2,7 +2,9 @@
 plan_19112026.md Part A (the x86 HTP emulator reproduces the board: 50.1 vs 48.4 dB) and §4 C1.
 
   python3 forecast_2025/c1_emulator.py FUSED.onnx [N_TEST] [N_CAL] [CAL_SPLIT]
-  (20 Nov: N_CAL / CAL_SPLIT added; 100 'val' windows held no holiday and few gaps, which clipped grid activations)
+  (20 Nov: N_CAL / CAL_SPLIT added; 100 'val' windows held no holiday and few gaps, which clipped grid activations.
+   21 Nov: the default is per family, as decided in STATUS.md: solar 100 'val', grid 500 'train+val'; a graph mixing
+   families needs N_CAL and CAL_SPLIT given explicitly, since no single calibration suits both)
 
 1. Real test windows (b3_guided_lstm.Windows, split 'test') for each model in FUSED.json -> .raw files + input list
    (calibration = the val split, as for the deployed models).
@@ -51,9 +53,28 @@ def sqnr(ref, x):
     return float(10 * np.log10(np.sum(ref ** 2) / max(np.sum((ref - x) ** 2), 1e-30)))
 
 
-def main(fused, n=50, n_cal=100, cal_split="val"):
+def mpath(mp):
+    """A model path from a fused graph's .json: written relative to forecast_2025/ (solar) or to the repo (grid)."""
+    for base in (Path.cwd(), HERE, FINAL):
+        if (base / mp).exists():
+            return base / mp
+    raise FileNotFoundError(mp)
+
+
+CAL_DEFAULT = {"solar": (100, "val"), "grid": (500, "train+val")}   # STATUS.md "Decided": calibrate per family
+
+
+def main(fused, n=50, n_cal=None, cal_split=None):
     fused = Path(fused).resolve()
     info = json.load(open(fused.with_suffix(".json")))
+    if n_cal is None or cal_split is None:
+        fams = {json.load(open(mpath(mp).with_suffix(".json")))["family"] for mp in info["models"]}
+        if len(fams) != 1:
+            raise SystemExit(f"graph mixes families {sorted(fams)}: give N_CAL and CAL_SPLIT explicitly")
+        dn, ds = CAL_DEFAULT[fams.pop()]
+        n_cal = dn if n_cal is None else n_cal
+        cal_split = ds if cal_split is None else cal_split
+        print(f"calibration: {n_cal} '{cal_split}' windows (per-family default)", flush=True)
     K = len(info["models"])
     work = fused.parent / (fused.stem + "_emu")
     for sub in ("raw_test", "raw_cal"):
@@ -66,7 +87,7 @@ def main(fused, n=50, n_cal=100, cal_split="val"):
     for split, sub, nn_ in (("test", "raw_test", n), (cal_split, "raw_cal", n_cal)):
         per_in = {}
         for k, mp in enumerate(info["models"]):
-            past, fut, oh = windows_for(Path(mp).with_suffix(".json"), split, nn_,
+            past, fut, oh = windows_for(mpath(mp).with_suffix(".json"), split, nn_,
                                         seed=zlib.crc32(Path(mp).name.encode()))   # same windows fused or alone
             per_in[f"past_{k}"], per_in[f"future_{k}"], per_in[f"node_{k}"] = past, fut, oh
         lines = []
@@ -86,7 +107,7 @@ def main(fused, n=50, n_cal=100, cal_split="val"):
 source /usr/venv/bin/activate; source $QAIRT_SDK_ROOT/bin/envsetup.sh >/dev/null
 set -eo pipefail
 cd {rel(work)}
-COMMON="--expand_lstm_op_structure --preserve_io layout {dims} --input_list {rel(work / 'raw_cal.txt')} --act_bitwidth 16 --weights_bitwidth 8 --bias_bitwidth 32"
+COMMON="--no_simplification --expand_lstm_op_structure --preserve_io layout {dims} --input_list {rel(work / 'raw_cal.txt')} --act_bitwidth 16 --weights_bitwidth 8 --bias_bitwidth 32"
 for V in pertensor perrow; do
   EXTRA=""; [ $V = perrow ] && EXTRA="--use_per_row_quantization --enable_per_row_quantized_bias"
   qnn-onnx-converter --input_network {rel(fused)} $COMMON $EXTRA --output_path $V.cpp > conv_$V.log 2>&1
@@ -123,4 +144,4 @@ done
 if __name__ == "__main__":
     # python3 c1_emulator.py FUSED.onnx [N_TEST] [N_CAL] [CAL_SPLIT, e.g. val or train+val]
     a = sys.argv
-    main(a[1], int(a[2]) if len(a) > 2 else 50, int(a[3]) if len(a) > 3 else 100, a[4] if len(a) > 4 else "val")
+    main(a[1], int(a[2]) if len(a) > 2 else 50, int(a[3]) if len(a) > 3 else None, a[4] if len(a) > 4 else None)

@@ -1,0 +1,79 @@
+Input Log File Location: floor_gemm_fp16/lat/qnn-profiling-data_0.log
+Log File Created: Sat Nov 28 02:15:24 2026
+Time Scale: 1e-06
+Epoch Timestamp: 1795832124555372 Steady Clock Timestamp: 52386525096
+Generated using: 
+qnn-profile-viewer: v2.47.0.260601114230
+qnn-net-run: v2.47.0.260601114230
+Backend: v2.47.0.260601114230
+
+Qnn Init/Prepare/Finalize/De-Init/Execute/Lib-Load Statistics:
+------------------------------------------------------------
+Init Stats:
+-----------
+    NetRun: 152886 us
+
+Compose Graphs Stats:
+--------------
+    NetRun: 142441 us
+
+Finalize Stats:
+---------------
+Graph 0 (floor_gemm_fp16):
+    NetRun: 10278 us
+    Backend (RPC (finalize) time): 3771 us
+    Backend (QNN accelerator (finalize) time): 2097 us
+    Backend (Accelerator (finalize) time): 1943 us
+    Backend (QNN (finalize) time): 10265 us
+
+De-Init Stats:
+--------------
+    NetRun: 16808 us
+    Backend (RPC (deinit) time): 4673 us
+    Backend (QNN Accelerator (deinit) time): 3699 us
+    Backend (Accelerator (deinit) time): 3573 us
+    Backend (QNN (deinit) time): 16791 us
+
+Execute Stats (Overall):
+------------------------
+    NetRun IPS (includes IO and misc. time): 1081.8472 inf/sec 
+
+Execute Stats (Average):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_gemm_fp16):
+    NetRun: 722 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 662 us
+    Backend (QNN accelerator (execute) time): 118 us
+    Backend (Accelerator (execute) time): 61 us
+    Backend (Accelerator (execute excluding wait) time): 9 us
+    Backend (QNN (execute) time): 711 us
+
+Execute Stats (Min):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_gemm_fp16):
+    NetRun: 394 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 382 us
+    Backend (QNN accelerator (execute) time): 105 us
+    Backend (Accelerator (execute) time): 57 us
+    Backend (Accelerator (execute excluding wait) time): 9 us
+    Backend (QNN (execute) time): 392 us
+
+Execute Stats (Max):
+------------------------
+Total Inference Time: 
+---------------------
+Graph 0 (floor_gemm_fp16):
+    NetRun: 2330 us
+    Backend (Number of HVX threads used): 4 count
+    Backend (RPC (execute) time): 2300 us
+    Backend (QNN accelerator (execute) time): 1918 us
+    Backend (Accelerator (execute) time): 1845 us
+    Backend (Accelerator (execute excluding wait) time): 44 us
+    Backend (QNN (execute) time): 2326 us
+

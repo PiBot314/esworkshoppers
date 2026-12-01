@@ -129,5 +129,12 @@
    "name": "fc_wind_speed_10m",
    "live_source": "Open-Meteo hourly forecast, latest run"
   }
- ]
+ ],
+ "onnx": {
+  "file": "grid_1h_lgbm.onnx",
+  "max_abs_diff_vs_lightgbm_MW": 0.005811035740157178,
+  "rows_diff_over_1e-4_MW": 444,
+  "test_rows": 3747,
+  "note": "float32 inputs; differences are float32 threshold ties"
+ }
 }
