@@ -120,7 +120,7 @@ Numbers as used in the 20 Nov discussion. ★ = recommended next; ✅ = done (ke
 | **Decisions** | | |
 | 22 ✅ | 2026 academic calendar (27 Nov): transcribed from the Spring and Monsoon 2026 almanacs into `campus_calendar.py` with the 2025 rules (2025 output unchanged); `campus_calendar_2026.csv` on the board | – |
 | 23 ✅ | Deployment design (27 Nov): see Decided | – |
-| 41 | Model switcher (1 Dec): grid LightGBM 1 h, 24 h (limits fitted by `d4_grid_24h_limits.py`: 2 % false flags, 43 % of single −40 % readings) and the NPU trees selectable for Grid, `all_sensors_24h` added (2025 limits), fused solar listed only (no live inputs, item 38); Results and Live pages updated. Deployed LSTM stays the default. Tested on cached API days (`scripts/lgbm_switch_test.ts`); **built, not yet on the board** | deploy |
+| 41 | Model switcher (1 Dec): grid LightGBM 1 h, 24 h (limits fitted by `d4_grid_24h_limits.py`: 2 % false flags, 43 % of single −40 % readings) and the NPU trees selectable for Grid, `all_sensors_24h` added (2025 limits), fused solar listed only (no live inputs, item 38); Results and Live pages updated. Deployed LSTM stays the default. Tested on cached API days (`scripts/lgbm_switch_test.ts`); **On the board since 1 Dec 23:01 IST**: every selectable model switches and the NPU runs work, but no live cycle has been seen on this build yet: the board had just rebooted without Wi-Fi and the campus API was unreachable from the laptop too. Previous build: `dashboard/build.bak-01dec` | a live cycle once the API is back |
 | 40 ✅ | Battery peak-shaving study (1 Dec, `g1_peak_shaving.py`, [results](forecast_2025/results/g1_peak_shaving.md)): hypothetical, offline | – |
 | 24 | Report framing | 23, 13 |
 

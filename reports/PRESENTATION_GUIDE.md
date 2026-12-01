@@ -116,7 +116,7 @@ Recorded with the board's own screen recorder, so it shows the QIDK's display.
 | 0:52–1:06 | The finished answer | It says the fault was injected. The panel is scrolled sideways (phone layout) |
 | 1:06–1:34 | NPU lab: one run of `all_sensors_1h` on a real 2025 window | W8A16 LSTM on the Hexagon NPU; live result against recorded and actual |
 
-The flag comes from the **deployed LSTM**, not the new LightGBM (shadow only). The assistant's remarks about 2–3 %
+The flag comes from the **deployed LSTM**, not the new LightGBM. The video shows the dashboard before the 1 Dec update (headings differ); since then LightGBM can be chosen in the switcher, but the deployed LSTM is the default. The assistant's remarks about 2–3 %
 natural flags and neighbouring sensors are its own summary.
 
 **Live demo checklist:** board on Wi-Fi with the API reachable; Live page open; no Wi-Fi panel in front; inject a fault
@@ -140,7 +140,7 @@ energy per inference needs an inline power meter.
 **What is self-collected?** What our board recorded: readings from the API, every forecast, flags and weather since 27
 Nov. We installed no sensors.
 
-**The dashboard's Results page shows baselines winning. Why?** It compares the older models on a different test split
+**The Results page has a section where baselines win. Why?** That section ("Earlier models") compares the older models on a different test split
 (from 11 Nov 2025), with no weather inputs. At +15 min persistence is very hard to beat, which is one of our findings.
 
 **You have 0.82, 0.862 and 0.853 for the same model.** Different tests: +15 min on the original split; +1 h on the new

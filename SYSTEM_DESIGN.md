@@ -115,7 +115,7 @@ readings instead of ≤ 3 % ([datasets/api_2026/README.md](datasets/api_2026/REA
 weeks as the new models (20 Nov), the default `all_sensors_1h` is no better than persistence at +1 h on grid (0.862 vs
 0.866); see [STATUS.md](STATUS.md).
 
-**New models (20 Nov, `forecast_2025/`) are not in the registry** (not switchable). Grid (decided 27 Nov): LightGBM on
+**New models (20 Nov, `forecast_2025/`).** Since 1 Dec the grid LightGBM (1 h, 24 h, and the 1 h trees on the NPU) can be chosen for Grid, and `all_sensors_24h` too (added in `loop.ts`, not `registry.json`); the deployed LSTM is the default. Grid (decided 27 Nov): LightGBM on
 the board CPU, run by the live loop itself in shadow mode (§4, `models/grid_lgbm/`); the same trees on the HTP as an
 experiment (`models/grid_1h_lgbm_npu/`, in `registry.txt` only, so `nz_dashboard` can run it but it is never warmed or
 switchable). Solar: the fused LSTM on the NPU, not live yet (STATUS item 38). Inputs:
@@ -299,6 +299,7 @@ adb over Wi-Fi isn't enabled (`adb tcpip 5555` was denied on 16 Nov), so board-s
 | Deploy a dashboard build | `PATH=~/.bun/bin:$PATH bun run check && bun run build` in `qidk_export/dashboard` (Bun, not Node: the server imports `bun:` modules); push `build/` to `nz_live/dashboard/build.new`, swap, `kill $(cat nz_live/run/dashboard.child.pid)` (the supervisor restarts it; history is backfilled) |
 | Add a switchable model | its QNN `libw8a16.so` / `libfp32.so` + `meta.json` in `nz_live/models/<id>/`; a line in `registry.txt`; an entry in `registry.json`; restart `nz_dashboard` (kill its child pid) |
 | Push changed anomaly limits (e.g. the API-fitted ones from `datasets/api_2026/apply_api_limits.py`) | `adb push nz_live/models/<id>/meta.json /data/local/tmp/nz_live/models/<id>/` for the 5 switchable models; `adb push aimet_quantization/dashboard/www/data/all_sensors_1h/meta.json /data/local/tmp/nz_aimet/dashboard/www/data/all_sensors_1h/`; then restart the Bun dashboard (`kill $(cat /data/local/tmp/nz_live/run/dashboard.child.pid)`): the live loop caches each model's `meta.json` in memory |
+| Undo the 1 Dec dashboard build (model switcher with LightGBM) | on the board, in `nz_live/dashboard`: `mv build build.bad; mv build.bak-01dec build`; `cp models/grid_lgbm/meta.json.bak-01dec models/grid_lgbm/meta.json`; kill the dashboard child |
 | Undo the boot service | see §9.3 |
 
 ## 10. Known limits
