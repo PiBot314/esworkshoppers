@@ -116,12 +116,12 @@ text(s,.7,6.35,12,.5,'Grid and solar networks could not share one graph (19–26
 s=slide('Challenges','~35 s.'); head(s,.7,1.45,'Challenges Faced and How They Were Addressed',9)
 table(s,.8,2.0,11.8,[['Challenge','Addressed by'],['Bad meters: frozen values, wrong signs, dropouts','Audit, sign fixes, fault-free days; masks for missing values'],['One year of data: small gains are noise','Same rows for every method, 95 % intervals, unseen-month tests'],['8-bit passed in simulation, failed on the NPU','16-bit activations, per-row weights, always checked on the board'],['Weather could not resolve on Android','Own DNS lookup; USB relay as a fallback'],['Link outages','Two Wi-Fi networks, USB fallback, automatic catch-up'],['Live feed is synthetic','Used only to calibrate and test the system; never for accuracy']],[5,6.5],16,.62)
 # 10
-s=slide('Working Demo','DEMO, ~2 min. Live page: NPU ms. Inject a fault; show an earlier flag while waiting. Ask the assistant why. Net zero page. Backup video is on this slide.')
-head(s,.7,1.45,'End-to-End Working on Device'); text(s,.7,1.85,12,.4,'Live page → inject a fault → flagged at the next check → ask the assistant → net zero',16)
+s=slide('Working Demo','DEMO, ~2 min, QIDK only. Board and its processes; Live page: NPU ms; NPU lab run; inject a fault, flag at the next check; ask the assistant why. Backup video on this slide: pause and explain.')
+head(s,.7,1.45,'End-to-End Working on Device'); text(s,.7,1.85,12,.4,'All on the QIDK: live check → run on the NPU → inject a fault → flagged → the on-board assistant explains',16)
 head(s,.7,2.35,'Demo Video / Screenshots')
 if VIDEO.exists(): s.shapes.add_movie(str(VIDEO),X(.8),Y(2.85),X(6.6),Y(3.95),poster_frame_image=str(F/'dashboard_live.png'),mime_type='video/mp4')
 else: pic(s,'dashboard_live.png',.8,2.85,h=3.95)
-pic(s,'dashboard_whatif.png',7.9,2.85,w=4.8)
+table(s,7.9,2.85,4.8,[['On the board','What to look for'],['Live check','NPU ms, forecast vs actual'],['NPU lab','One run on the Hexagon NPU'],['Injected fault','Flag at the next 15-min check'],['Assistant','Qwen3-4B on the board CPU']],[1.6,3],15,.6)
 # 11
 s=slide('Results on Collected Data','~30 s. Synthetic feed, 4 days: a system test. LightGBM works 1 h ahead, others 15 min.'); head(s,.7,1.45,'Results')
 table(s,.8,1.95,11.8,[['378 common bins','Forecast made','R²','MAE (kW)','Flags'],['New LightGBM 1 h, CPU (same on the NPU)','1 h ahead','0.681','39.6','12'],['Deployed LSTM','15 min ahead','0.653','48.5','10'],['guided_h4 (registered LSTM)','15 min ahead','0.700','39.2','10'],['Persistence','15 min ahead','0.551','34.4','–'],['New LightGBM 24 h','24 h ahead','0.255','79.1','–']],[4.6,2.3,1.3,1.7,1.2],15,.45)
