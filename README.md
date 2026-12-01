@@ -23,6 +23,8 @@ board-tested, not live. The live API is synthetic 2026 data, so accuracy claims 
 | Item | Where |
 |---|---|
 | Final report | [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) |
+| **Whole project, in full** | [reports/PROJECT_OVERVIEW.md](reports/PROJECT_OVERVIEW.md) |
+| Presentation guide (slides, video, Q&A) | [reports/PRESENTATION_GUIDE.md](reports/PRESENTATION_GUIDE.md) |
 | Final slides | [PPTX](reports/Final_Presentation.pptx), [PDF](reports/Final_Presentation.pdf) |
 | Figures and dashboard screenshots | [reports/figures/](reports/figures/) |
 | Demo video (94 s, recorded on the board) | [assets/demo.mp4](assets/demo.mp4) |

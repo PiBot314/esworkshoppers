@@ -157,6 +157,8 @@ quicker first new model; it also replaces the live grid model, which is no bette
 | History of the project | [PROJECT_HISTORY.md](PROJECT_HISTORY.md) |
 | 20 Nov results, written up | [WRITEUP_2026-11-20.md](reports/WRITEUP_2026-11-20.md); detail in [forecast_2025/README.md](forecast_2025/README.md) |
 | 21 Nov work (board checks, trees on the NPU, +15 min scoring, weather recorder) | [WORKLOG_2026-11-21.md](archive/worklogs/WORKLOG_2026-11-21.md) |
+| **The whole project in one document** (1 Dec) | [PROJECT_OVERVIEW.md](reports/PROJECT_OVERVIEW.md) |
+| 1 Dec work (submission) | [WORKLOG_2026-12-01.md](archive/worklogs/WORKLOG_2026-12-01.md) |
 | 28 Nov work (NPU per-call floor, MLPs distilled from LightGBM, LSTM capacity sweep) | [WORKLOG_2026-11-28.md](archive/worklogs/WORKLOG_2026-11-28.md) |
 | Day-by-day logs | `archive/worklogs/` |
 | Plans (finished; for the reasoning) | [plan_integrated.md](archive/plan_integrated.md), `archive/plan_19112026.md`, `archive/plan_20112026.md` |

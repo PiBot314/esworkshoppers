@@ -74,7 +74,7 @@ s=slide('Methodology: Algorithm Description','~50 s. LightGBM: lags and calendar
 head(s,.7,1.45,'Algorithm / Model Overview')
 table(s,.8,1.95,11.8,[['','LightGBM','Guided LSTM','Detector'],['Task','Grid 1 h, 24 h','Solar 1 h + 24 h, all plants','Flag abnormal readings'],['Inputs','Lags, calendar, weather, clear-sky','24 h past + future weather and sun','Actual − forecast, by hour'],['Model','Boosted trees','2 × 64 LSTM + dense head','Median ± hourly limit (2 % false flags)'],['State','Shadow on the board','Tested on the board','Live on the deployed LSTMs; new one in shadow']],[1,3.2,3.4,3.7],15,.55)
 head(s,.7,5.0,'Why this Algorithm?')
-text(s,.7,5.45,11.9,1.4,['**LightGBM** is ahead or tied with the LSTM on every target with one year of data','**LSTM:** ties on solar, where one model serves all plants and suits NPU batching','**Detector:** the 1 h forecast catches 51 % of 1 h, −40 % faults at every reading (2 % false flags)'],16,gap=4)
+text(s,.7,5.45,11.9,1.4,['**LightGBM** is ahead or tied with the LSTM on every target with one year of data','**LSTM:** ties on solar, where one model serves all plants and suits NPU batching','**Detector:** the 1 h forecast catches 51 % of 1 h, −40 % faults at every reading (2 % false flags; synthetic API history)'],16,gap=4)
 # 4
 s=slide('Methodology: Implementation Pipeline','~45 s. Left to right. New since mid-eval: live ingestion, weather, LightGBM, shadow mode, assistant, net zero.')
 head(s,.7,1.45,'End-to-End Pipeline')
