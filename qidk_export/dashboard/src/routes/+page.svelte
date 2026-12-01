@@ -24,11 +24,12 @@
 	interface Model {
 		id: string; label: string; family: string; horizon: number; signals: Sig[]; builtin: boolean;
 		test_first_step_R2?: Record<string, number>; sqnr_db?: number; npu_ms?: number;
+		comparison_only?: boolean; note?: string; runs_on?: string; test_horizon_R2?: Record<string, number>;
 	}
 	interface Models { models: Model[]; active: Record<Sig, Model> }
 
 	const SIG: Record<Sig, { title: string; sub: string; faults: [string, string][] }> = {
-		grid: { title: 'Campus grid draw', sub: 'Substation + KH95 · 11 meters, 58 inputs', faults: [['spike', 'Spike +50 %'], ['dropout', 'Dropout'], ['damage40', '−40 %']] },
+		grid: { title: 'Campus grid draw', sub: 'Substation + KH95', faults: [['spike', 'Spike +50 %'], ['dropout', 'Dropout'], ['damage40', '−40 %']] },
 		pl00: { title: 'Palash solar plant', sub: 'SL-PL00-00 · 1 meter, 10 inputs', faults: [['dropout', 'Dropout'], ['damage40', 'Panel damage −40 %'], ['spike', 'Spike +50 %']] }
 	};
 
@@ -87,10 +88,10 @@
 <main>
 	<header>
 		<div>
-			<h1>Live forecasting on the Hexagon NPU</h1>
+			<h1>Live forecasting on the QIDK</h1>
 			<p class="lede">
-				Every 15 minutes the board fetches the campus API, runs the forecasting LSTMs on its NPU, and flags readings
-				that land outside the normal range around the forecast.
+				Every 15 minutes the board fetches the campus API, forecasts on the device (LSTMs on the Hexagon NPU, LightGBM on the CPU),
+				and flags readings that land outside the normal range around the forecast.
 			</p>
 		</div>
 		<p class="src">Data: campus API, <strong>synthetic 2026 data replayed in real time</strong>. A flag means “unusual compared with the forecast”, not a confirmed fault.</p>
@@ -138,7 +139,7 @@
 									<span>Model</span>
 									<select disabled={switching} value={models?.active[sig]?.id} onchange={(e) => switchTo(sig, e.currentTarget.value)}>
 										{#each forSig(sig) as m (m.id)}
-											<option value={m.id}>{m.label} · {horizonLabel(m.horizon)}{m.test_first_step_R2 ? ` · Grid R² ${r2(m, 'Grid')}` : ''}</option>
+											<option value={m.id} disabled={m.comparison_only}>{m.label}{m.test_first_step_R2 ? ` · R² ${r2(m, 'Grid')} at +15 min` : ''}{m.test_horizon_R2 ? ` · R² ${m.test_horizon_R2.Grid} at ${horizonLabel(m.horizon)}` : ''}{m.comparison_only ? ' (shadow only)' : ''}</option>
 										{/each}
 									</select>
 								</label>
@@ -153,13 +154,13 @@
 					{#if L}
 						<dl class="nums">
 							<div><dt>Actual {hhmm(L.reading_time)}</dt><dd>{L.actual_kW} <small>kW</small></dd></div>
-							<div><dt>NPU forecast</dt><dd>{L.forecast_for_this_reading_kW} <small>kW</small></dd></div>
+							<div><dt>Forecast</dt><dd>{L.forecast_for_this_reading_kW} <small>kW</small></dd></div>
 							<div><dt>Allowed deviation</dt><dd>±{L.limit_kW} <small>kW</small></dd></div>
 							<div><dt>Next hour</dt><dd>{L.next_hour_forecast_kW.at(-1)?.kW ?? '–'} <small>kW at {hhmm(L.next_hour_forecast_kW.at(-1)?.time)}</small></dd></div>
 						</dl>
 					{/if}
 					{#if !L}<p class="muted small">Latest numbers appear after the next live check{status.next_check ? ` (${hhmm(status.next_check)})` : ''}.</p>{/if}
-					<LiveChart points={H?.points ?? []} ahead={ahead(sig)} label="{SIG[sig].title}: actual vs NPU forecast, last 24 hours" />
+					<LiveChart points={H?.points ?? []} ahead={ahead(sig)} label="{SIG[sig].title}: actual vs forecast, last 24 hours" />
 					{#if hist?.backfill === 'running'}<p class="muted">Filling in the last 24 h from past windows…</p>{/if}
 					<div class="faults">
 						<span class="muted">Test the detector:</span>
@@ -201,13 +202,13 @@
 				<h2>Campus solar, next hour</h2>
 				<p class="sub">all_sensors_1h · forecast only</p>
 				{#if status.latest.campus_solar}
-					<table>
+					{#if status.latest.campus_solar.next_hour_forecast_kW.length}<table>
 						<tbody>
 							{#each status.latest.campus_solar.next_hour_forecast_kW as f (f.time)}
 								<tr><td>{hhmm(f.time)}</td><td class="num">{f.kW} kW</td></tr>
 							{/each}
 						</tbody>
-					</table>
+					</table>{/if}
 					<p class="muted small">{status.latest.campus_solar.note}</p>
 				{/if}
 				<p class="more"><a href="/npu">NPU lab →</a> <span class="muted">replays, day-ahead, single runs and the FP32 vs NPU comparison</span></p>
@@ -217,20 +218,22 @@
 			<section class="panel">
 				<h2>Forecasting models on the board</h2>
 				<p class="sub">
-					R² of the +15-minute forecast on the 2025 test split, same windows for every model. SQNR: NPU (W8A16) vs FP32 on one
-					validation window; NPU ms: execution time on the Hexagon NPU. Switch the model behind Grid in its card above.
+					+15 min R²: 2025 test split, same windows for the LSTMs. Horizon R²: the new models at 1 h / 24 h on other 2025 test weeks,
+					so don't compare the two columns. SQNR: NPU vs FP32. Switch the model behind Grid in its card above.
 				</p>
 				<div class="scroll"><table class="models">
-					<thead><tr><th>Model</th><th>Family</th><th>Horizon</th><th class="num">Solar R²</th><th class="num">Grid R²</th><th class="num">SQNR</th><th class="num">NPU ms</th><th>Used for</th></tr></thead>
+					<thead><tr><th>Model</th><th>Family</th><th>Horizon</th><th>Runs on</th><th class="num">Solar R², +15 min</th><th class="num">Grid R², +15 min</th><th class="num">Grid R², horizon</th><th class="num">SQNR</th><th class="num">NPU ms</th><th>Used for</th></tr></thead>
 					<tbody>
 						{#each models.models as m (m.id)}
 							{@const used = (['grid', 'pl00'] as const).filter((s) => models!.active[s]?.id === m.id)}
 							<tr class:active={used.length}>
-								<td><strong>{m.label}</strong> <code>{m.id}</code></td>
+								<td><strong>{m.label}</strong> <code>{m.id}</code>{#if m.note}<br /><span class="muted small">{m.note}</span>{/if}</td>
 								<td>{m.family}</td>
 								<td>{horizonLabel(m.horizon)}</td>
+								<td>{m.runs_on ?? 'NPU W8A16'}</td>
 								<td class="num">{r2(m, 'Solar')}</td>
 								<td class="num">{r2(m, 'Grid')}</td>
+								<td class="num">{m.test_horizon_R2?.Grid ?? '–'}</td>
 								<td class="num">{m.sqnr_db != null ? `${m.sqnr_db} dB` : '–'}</td>
 								<td class="num">{m.npu_ms ?? '–'}</td>
 								<td>{used.map((s) => SIG[s].title).join(', ') || '–'}</td>
@@ -238,7 +241,7 @@
 						{/each}
 					</tbody>
 				</table></div>
-				<p class="muted small">LightGBM (24 h) runs only on the CPU and isn't switchable yet. 24 h models are checked on their first step, like the 1 h ones.</p>
+				<p class="muted small">LSTMs are checked on their first step (15 min ahead); LightGBM on its forecast made 1 h or 24 h earlier. The deployed LSTM is the default.</p>
 			</section>
 		{/if}
 	{:else}
@@ -267,6 +270,7 @@
 	.st.bad { background: var(--bad); }
 	.sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 	.head { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+	.head > div { min-width: 0; }
 	.sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
 	.pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 	.pill.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
@@ -286,7 +290,7 @@
 	.link { border: 0; background: none; color: var(--series-1); padding: 0; font-weight: 550; }
 	.muted { color: var(--muted); }
 	.model { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
-	.model select { max-width: 100%; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; }
+	.model select { max-width: 100%; min-width: 0; flex: 0 1 auto; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; }
 	.scroll { overflow-x: auto; }
 	.models code { color: var(--muted); font-size: 11px; }
 	.models tr.active td { background: var(--wash); }

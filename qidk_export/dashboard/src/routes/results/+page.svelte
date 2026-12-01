@@ -29,7 +29,7 @@
 	onMount(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); });
 
 	const H = { '15min': '+15 min', '1h': '1 hour', '24h': '24 hours' } as const;
-	const name = (id: string) => ({ persistence: 'Persistence (next = current)', yesterday: 'Same time yesterday', lightgbm_24h: 'LightGBM, 24 h (CPU only)' } as Record<string, string>)[id]
+	const name = (id: string) => ({ persistence: 'Persistence (next = current)', yesterday: 'Same time yesterday', lightgbm_24h: 'Earlier LightGBM, 24 h (no weather)' } as Record<string, string>)[id]
 		?? data?.models.find((m) => m.id === id)?.label ?? id;
 	const fmt = (x: number | null | undefined, d = 3) => (x == null ? '–' : x.toFixed(d));
 	const sk = (x: number | null | undefined) => (x == null ? '–' : `${x > 0 ? '+' : ''}${x.toFixed(2)}`);
@@ -48,6 +48,22 @@
 			}
 		return out;
 	});
+
+	const NEW = [
+		['Grid, 1 h', '0.866 / 0.845', '0.931 / 0.888', '0.914 / 0.784', 'LightGBM in shadow or switchable'],
+		['Grid, 24 h', '0.654 / 0.626', '0.873 / 0.713', '0.774 / 0.705', 'LightGBM in shadow or switchable'],
+		['Solar, 1 h', '0.772 / 0.744', '0.846 / 0.802', '0.841 / 0.783', 'LSTM tested: 52.9 dB'],
+		['Solar, 24 h', '0.679 / 0.598', '0.818 / 0.744', '0.813 / 0.751', 'LSTM tested: 46.4 dB']
+	];
+	const PLACE = [
+		['Grid LightGBM, CPU', '0.0035 ms', 'R² 0.930'], ['Same trees, NPU (FP16)', '1.5 ms', 'R² 0.930'],
+		['Any network, NPU call floor', '0.7–0.8 ms', 'mostly hand-over'], ['Solar 1 h + 24 h, one fused call', '4.9 ms', '7.8 ms as two calls'],
+		['Six solar plants, one batched call', '11.5 ms', '29.5 ms as six calls']
+	];
+	const BATT = [
+		['Same time yesterday', '−13.1', '[−31.1, 5.1]'], ['Deployed 24 h LSTM', '2.6', '[−14.5, 20.5]'], ['Same time last week', '6.9', '[−9.9, 23.3]'],
+		['New LSTM', '14.3', '[−1.8, 30.4]'], ['LightGBM', '28.2', '[16.8, 39.9]'], ['Perfect forecast (ceiling)', '106.8', '[97.3, 115.1]']
+	];
 
 	function ask(q: string) { chat.pending = q; ui.chatOpen = true; }
 </script>
@@ -68,9 +84,30 @@
 	{:else if !data}
 		<p class="muted">Loading…</p>
 	{:else}
+		<section class="panel">
+			<h2>New forecasters, on real 2025 test weeks</h2>
+			<p class="sub">R² at the horizon on identical rows (blocked weeks / months never seen in training). Weather, calendar and clear-sky inputs. Differences under 0.02 are noise.</p>
+			<div class="scroll"><table>
+				<thead><tr><th>Target</th><th class="num">Best simple baseline</th><th class="num">LightGBM</th><th class="num">New LSTM</th><th>On the board</th></tr></thead>
+				<tbody>
+					{#each NEW as r (r[0])}<tr><td>{r[0]}</td><td class="num">{r[1]}</td><td class="num">{r[2]}</td><td class="num">{r[3]}</td><td>{r[4]}</td></tr>{/each}
+				</tbody>
+			</table></div>
+			<p class="note">The deployed 1 h grid LSTM scores 0.862 on the same weeks: no better than persistence (0.866).</p>
+			<h3>Where each job runs (measured on the board)</h3>
+			<div class="scroll"><table><tbody>
+				{#each PLACE as r (r[0])}<tr><td>{r[0]}</td><td class="num">{r[1]}</td><td>{r[2]}</td></tr>{/each}
+			</tbody></table></div>
+			<h3>What a forecast is worth: battery peak shaving (hypothetical, offline)</h3>
+			<p class="sub">500 kWh / 125 kW battery planned at midnight from 24 h forecasts, replayed on 23 real 2025 days (mean daily peak 638 kW). Cuts peaks, not energy or carbon.</p>
+			<div class="scroll"><table><tbody>
+				{#each BATT as r (r[0])}<tr><td>{r[0]}</td><td class="num">{r[1]} kW</td><td class="num">{r[2]}</td></tr>{/each}
+			</tbody></table></div>
+		</section>
+
 		{#if data.offline}
 			<section class="panel">
-				<h2>Verdict on 2025 data</h2>
+				<h2>Earlier models (October, no weather inputs): verdict on 2025 data</h2>
 				<p class="sub">{data.offline.split}. R² of the forecast (1 = perfect). Grid = substation draw + KH95; Solar = campus total.</p>
 				<div class="scroll"><table>
 					<thead><tr><th>Horizon</th><th>Quantity</th><th>Best model</th><th class="num">R²</th><th>Best baseline</th><th class="num">R²</th><th>Who wins</th></tr></thead>
@@ -86,7 +123,7 @@
 					</tbody>
 				</table></div>
 				<p class="note">
-					<strong>Reading it:</strong> at +15 minutes nothing beats persistence: campus load and solar change little in 15 minutes.
+					<strong>Reading it:</strong> among these models, at +15 minutes nothing beats persistence: campus load and solar change little in 15 minutes.
 					The models earn their place for solar a few steps ahead (1 hour), and for grid draw a day ahead, where every forecast is weak.
 					For 24-hour solar, "same time yesterday" wins: without weather data no model knows tomorrow's clouds.
 				</p>
@@ -94,7 +131,7 @@
 			</section>
 
 			<section class="panel">
-				<h2>All models and baselines, 2025 test split</h2>
+				<h2>Earlier models and baselines, 2025 test split</h2>
 				<div class="scroll"><table class="grid">
 					<thead>
 						<tr><th rowspan="2">Forecast</th>{#each data.offline.horizons as h (h)}<th colspan="4" class="c">{H[h]}</th>{/each}</tr>
@@ -132,7 +169,7 @@
 				</label>
 			</div>
 			<p class="sub">
-				Every 15 minutes the active model, every other Grid model (in shadow: forecast, never alerted) and both baselines forecast the same reading.
+				Every 15 minutes the active model, the other Grid models (in shadow: forecast, never alerted) and both baselines forecast the same reading. The LightGBM rows are made 1 h or 24 h ahead, the others 15 min ahead, so this isn't a like-for-like ranking.
 				Synthetic data replayed live, so "would flag" counts are false alarms by construction. Injected test faults are left out.
 			</p>
 			{#if !data.enabled}
@@ -188,7 +225,7 @@
 							<div class="hb" title="{String(h).padStart(2, '0')}:00 IST: ±{v} kW (typical error {lim.median_kW[h]} kW)"><i style:height="{(v / max) * 100}%"></i><span>{h % 3 === 0 ? h : ''}</span></div>
 						{/each}
 					</div>
-					<p class="sub">Taller = the model was less sure at that hour on 2025 validation data, so a reading must be further off to be flagged. Hover for the numbers.</p>
+					<p class="sub">Taller = the model was less sure at that hour when its limits were fitted, so a reading must be further off to be flagged. Hover for the numbers.</p>
 				{/if}
 			{/each}
 		</section>

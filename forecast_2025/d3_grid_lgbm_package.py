@@ -3,7 +3,7 @@
 Detector (item 31, results/d1_detector_api.md): the 1 h LightGBM's forecast for bin T made at T - 1 h. Limits: the
 anomaly.py rule per IST hour (median, max(K x 1.4826 x MAD, 2 % of 887 kW)) fitted on ALL API residuals (as
 apply_api_limits.py), with K = the value that gave 2 % false flags cross-fitted on the API history (d1_detector_api.json).
-The 24 h model is forecast-only (no limits: a day-ahead forecast is too wide to flag 15-min faults).
+The 24 h model got limits on 1 Dec (d4_grid_24h_limits.py; rerun it after this script).
 
   python3 forecast_2025/d3_grid_lgbm_package.py   -> nz_live/models/grid_lgbm/ (meta.json + grid_{1h,24h}_lgbm.txt)
   then: adb push nz_live/models/grid_lgbm /data/local/tmp/nz_live/models/

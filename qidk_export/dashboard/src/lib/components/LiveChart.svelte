@@ -92,7 +92,7 @@
 <figure>
 	<div class="legend" aria-hidden="true">
 		<span><i class="sw actual"></i>Actual</span>
-		<span><i class="sw fc"></i>NPU forecast (15 min ahead)</span>
+		<span><i class="sw fc"></i>Forecast (15 min ahead; LightGBM 1 h / 24 h)</span>
 		<span><i class="sw band"></i>Normal range</span>
 		<span><i class="sw flag"></i>Flagged</span>
 		<span><i class="sw inj"></i>Injected test fault</span>

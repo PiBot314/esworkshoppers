@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { actuals, buildFrames, ESTIMATED_INPUTS, featureMatrix, istHour, NODES, STEP, windowAt, type Frames, type ModelMeta, type Reading } from './features.ts';
 import { check, inject, type FaultKind } from './detect.ts';
 import { startWeather, weatherStatus } from './weather.ts';
-import { gridShadowStatus, ingest as ingestGrid, LABELS as GRID_LGBM_LABELS, markHistory, needsHistory, shadowCycle } from './gridshadow.ts';
+import { gridShadowStatus, lgbm24Limits, ingest as ingestGrid, isLgbm, LABELS as GRID_LGBM_LABELS, lgbmForecasts, lgbmInstalled, lgbmMeta, markHistory, needsHistory, shadowCycle } from './gridshadow.ts';
 
 // Routes to the campus API, tried in order at the start of every cycle; the first that answers is used for the whole
 // cycle. Default: direct (Wi-Fi: campus network or the laptop hotspot), then USB (`adb reverse tcp:19999` to a relay on
@@ -125,11 +125,13 @@ async function syncClock() {
 }
 
 const modelOf = (sig: Signal) => state.active[sig];
-const activeModels = () => [...new Set((Object.keys(SIGNALS) as Signal[]).map(modelOf))];
+/** Active models that run as windows through nz_dashboard (the LightGBM grid models have their own path). */
+const activeModels = () => [...new Set((Object.keys(SIGNALS) as Signal[]).map(modelOf))].filter((m) => !isLgbm(m));
 const pointModel = (p: HistPoint) => p.model ?? SIGNALS[p.signal].model; // points from before switching existed
 
-async function loadMeta(m: string) {
+async function loadMeta(m: string): Promise<ModelMeta> {
 	if (state.metas[m]) return state.metas[m];
+	if (isLgbm(m)) return (state.metas[m] = lgbmMeta(m, MODELS_DIR, DATA_DIR, (await loadMeta('all_sensors_1h')).model_capacities_W));
 	const meta = BUILTIN.includes(m)
 		? ((await getJson(`${NPU}/data/${m}/meta.json`)) as ModelMeta)
 		: (JSON.parse(readFileSync(join(MODELS_DIR, m, 'meta.json'), 'utf8')) as ModelMeta);
@@ -137,7 +139,9 @@ async function loadMeta(m: string) {
 }
 async function loadMetas() {
 	for (const m of activeModels()) await loadMeta(m);
+	if (isLgbm(modelOf('grid'))) await loadMeta(modelOf('grid'));
 }
+const lgbmBins = (bins: number[], last: number) => lgbmForecasts(modelOf('grid'), bins, last, MODELS_DIR, DATA_DIR, runNpuPacked);
 
 async function fetchNew(now: number) {
 	for (const node of NODES) {
@@ -240,7 +244,7 @@ const BASELINES: Record<string, string> = { persistence: 'Persistence (next = cu
 
 /** Grid models run in shadow: every other model that can forecast Grid (comparison-only ones included). */
 function shadowModels() {
-	return listModels().filter((m) => m.signals.includes('grid') && m.id !== modelOf('grid')).map((m) => m.id);
+	return listModels().filter((m) => m.signals.includes('grid') && m.family !== 'lightgbm' && !m.no_shadow && m.id !== modelOf('grid')).map((m) => m.id);
 }
 
 function addShadow(p: ShadowPoint, persist = true) {
@@ -269,7 +273,7 @@ function baselines(act: ReturnType<typeof actuals>, b: number, t: number, backfi
 
 /** Start the resident NPU runners for every model about to be used (active + shadow). Ignored if unsupported. */
 async function warm(ttl = WARM_TTL) {
-	const models = [...new Set([...activeModels(), ...shadowModels()])];
+	const models = [...new Set([...activeModels(), ...shadowModels(), ...(modelOf('grid') === 'grid_1h_lgbm_npu' ? ['grid_1h_lgbm_npu'] : [])])];
 	try {
 		await fetch(`${NPU}/api/warm?models=${models.join(',')}&ttl=${ttl}`, { method: 'POST', signal: AbortSignal.timeout(90000) });
 	} catch { /* older nz_dashboard or the replay test server: one-shot runs */ }
@@ -327,6 +331,27 @@ async function catchUp(T: number) {
 			}
 		}
 	}
+	if (isLgbm(modelOf('grid'))) {
+		const model = modelOf('grid'), meta = await loadMeta(model), d = SIGNALS.grid.domain;
+		const ts = Array.from({ length: gap }, (_, i) => T - (gap - i) * STEP);
+		const fc = await lgbmBins(ts, T);
+		for (const t of ts) {
+			const b = Math.round((t - gridT0) / STEP), actual = act.grid[b], f = fc.get(t);
+			if (!f || Number.isNaN(actual)) continue;
+			const c = check(meta, d, istHour(t), actual, f.W);
+			addPoint(point('grid', t, actual, f.W, c, null, f));
+			checked++;
+			if (c.flagged) {
+				flagged++;
+				record({
+					t, time: istTime(t), signal: 'grid', label: SIGNALS.grid.label,
+					actual_kW: kW(actual), forecast_kW: kW(f.W), residual_kW: kW(c.residual), median_kW: kW(c.median), limit_kW: kW(c.limit),
+					excess_kW: kW(c.excess), flagged: true, injected: null, hour: istHour(t), model, variant: f.variant, npu_ms: f.npu_ms,
+					recent_kW: [4, 3, 2, 1].map((k) => kW(act.grid[b - k])), peers: peers(frames, b, 'grid'), late: true
+				});
+			}
+		}
+	}
 	const dg = SIGNALS.grid.domain;
 	for (const m of shadowModels()) {
 		const meta = await loadMeta(m);
@@ -378,6 +403,18 @@ async function backfill() {
 				done++;
 			}
 		}
+		if (isLgbm(modelOf('grid'))) {
+			const model = modelOf('grid'), meta = await loadMeta(model), d = SIGNALS.grid.domain;
+			const ts = Array.from({ length: H }, (_, i) => T - (H - i) * STEP)
+				.filter((t) => !state.history.grid.some((p) => p.t === t && pointModel(p) === model));
+			const fc = await lgbmBins(ts, T);
+			for (const t of ts) {
+				const a = act.grid[Math.round((t - gridT0) / STEP)], f = fc.get(t);
+				if (!f || Number.isNaN(a)) continue;
+				addPoint(point('grid', t, a, f.W, check(meta, d, istHour(t), a, f.W), null, f, true));
+				done++;
+			}
+		}
 		const dg = SIGNALS.grid.domain;
 		for (const m of shadowModels()) {
 			const meta = await loadMeta(m);
@@ -412,6 +449,35 @@ function peers(frames: Frames, b: number, signal: Signal): Record<string, number
 		'substation T1 kW': v('EM-CR-SB00-00', 't1_power_W'), 'substation T2 kW': v('EM-CR-SB00-00', 't2_power_W'),
 		'KH95 kW': v('EM-CR-KH95-00', 'power_total_W'), 'grid 15 min earlier kW': v('EM-CR-SB00-00', 'gd_power_W', b - 1)
 	};
+}
+
+/** The live Grid check when a LightGBM model is active: its forecast for bin T was made 1 h (or 24 h) earlier. */
+async function lgbmCheck(T: number, frames: Frames, grid: Float64Array | number[], bT: number) {
+	const model = modelOf('grid'), meta = await loadMeta(model), s = SIGNALS.grid;
+	const fc = await lgbmBins([0, 1, 2, 3, 4].map((k) => T + k * STEP), T);
+	const f = fc.get(T);
+	let actual = grid[bT];
+	state.latest.campus_solar = { note: 'Not available while a LightGBM model forecasts Grid (it forecasts Grid only).', next_hour_forecast_kW: [] };
+	if (Number.isNaN(actual) || !f) { log(`bin ${istTime(T)}: no substation data or no reading at the forecast's origin, grid not checked`); return; }
+	const p = state.pending.grid;
+	let injected: FaultKind | null = null;
+	if (p && p.left > 0) {
+		actual = inject(p.kind, actual, meta.model_capacities_W[s.domain]);
+		injected = p.kind;
+		if (--p.left === 0) delete state.pending.grid;
+	}
+	const hour = istHour(T), c = check(meta, s.domain, hour, actual, f.W);
+	addPoint(point('grid', T, actual, f.W, c, injected, f));
+	state.latest.grid = {
+		reading_time: istTime(T), actual_kW: kW(actual), forecast_for_this_reading_kW: kW0(f.W), limit_kW: kW(c.limit), flagged: c.flagged,
+		next_hour_forecast_kW: [1, 2, 3, 4].filter((k) => fc.has(T + k * STEP)).map((k) => ({ time: istTime(T + k * STEP), kW: kW0(fc.get(T + k * STEP)!.W) }))
+	};
+	if (c.flagged || injected) record({
+		t: T, time: istTime(T), signal: 'grid', label: s.label,
+		actual_kW: kW(actual), forecast_kW: kW(f.W), residual_kW: kW(c.residual), median_kW: kW(c.median), limit_kW: kW(c.limit),
+		excess_kW: kW(c.excess), flagged: c.flagged, injected, hour, model, variant: f.variant, npu_ms: f.npu_ms,
+		recent_kW: [4, 3, 2, 1].map((k) => kW(grid[bT - k])), peers: peers(frames, bT, 'grid')
+	});
 }
 
 async function cycle() {
@@ -477,6 +543,7 @@ async function cycle() {
 					next_hour_forecast_kW: next.out_W.slice(0, 4).map((o, i) => ({ time: istTime(T + (i + 1) * STEP), kW: kW0(o[0]) }))
 				};
 		}
+		if (isLgbm(modelOf('grid')) && state.lastBin !== T) await lgbmCheck(T, frames, act.grid, bT);
 		// shadow mode: the other Grid models and the two baselines forecast the same (natural, never injected) reading
 		if (state.lastBin !== T) {
 			const aG = act.grid[bT], dg = SIGNALS.grid.domain;
@@ -615,17 +682,29 @@ export interface ModelInfo {
 	val_first_step_R2?: Record<string, number>; test_first_step_R2?: Record<string, number>; sqnr_db?: number; npu_ms?: number;
 	/** shadow and comparison only: can't be chosen as the active model (e.g. it fails its own baseline badly) */
 	comparison_only?: boolean; note?: string;
+	/** not run in shadow (kept out of every check to save the board's CPU) */
+	no_shadow?: boolean;
+	/** where it runs, and its R² at the horizon on the 2025 test weeks (forecast_2025, Grid SB00) */
+	runs_on?: string; test_horizon_R2?: Record<string, number>;
 }
 const BUILTIN_INFO: ModelInfo[] = [
 	{ id: 'all_sensors_1h', label: 'Team LSTM, 1 h (deployed)', family: 'lstm', horizon: 4, signals: ['grid'], builtin: true },
+	{ id: 'all_sensors_24h', label: 'Team LSTM, 24 h', family: 'lstm', horizon: 96, signals: ['grid'], builtin: true, no_shadow: true, note: 'limits fitted on 2025 data only: over-flags the live feed' },
 	{ id: 'single_node', label: 'Team LSTM, Palash only (deployed)', family: 'lstm', horizon: 4, signals: ['pl00'], builtin: true }
+];
+const NEW_INFO: ModelInfo[] = [
+	{ id: 'grid_1h_lgbm', label: 'LightGBM, 1 h', family: 'lightgbm', horizon: 4, signals: ['grid'], builtin: false, runs_on: 'CPU (0.0035 ms)', test_horizon_R2: { Grid: 0.931 }, note: 'checked with the forecast made 1 h earlier' },
+	{ id: 'grid_1h_lgbm_npu', label: 'LightGBM, 1 h, trees on the NPU', family: 'lightgbm', horizon: 4, signals: ['grid'], builtin: false, runs_on: 'NPU FP16', npu_ms: 2.5, test_horizon_R2: { Grid: 0.93 }, note: 'experiment: same trees as dense NPU ops' },
+	{ id: 'grid_24h_lgbm', label: 'LightGBM, 24 h', family: 'lightgbm', horizon: 96, signals: ['grid'], builtin: false, runs_on: 'CPU (0.005 ms)', test_horizon_R2: { Grid: 0.873 }, note: 'checked with the forecast made 24 h earlier; weak on the synthetic live feed (R² 0.26 over 4 days)' },
+	{ id: 'solar_1h24h', label: 'Fused solar LSTM, 1 h + 24 h', family: 'lstm-guided', horizon: 96, signals: [], builtin: false, comparison_only: true, runs_on: 'NPU W8A16', sqnr_db: 46.4, npu_ms: 4.9, note: 'tested on the board, not live (no live inputs yet); R² 0.841 (1 h), 0.813 (24 h) per plant' }
 ];
 /** Every model the live loop can use: the built-in ones plus MODELS_DIR/registry.json (re-read on each call). */
 export function listModels(): ModelInfo[] {
 	let reg: ModelInfo[] = [];
 	try { reg = (JSON.parse(readFileSync(join(MODELS_DIR, 'registry.json'), 'utf8')) as ModelInfo[]).map((m) => ({ ...m, builtin: false })); } catch { /* none */ }
 	const builtins = BUILTIN_INFO.map((b) => ({ ...b, ...(reg.find((m) => m.id === b.id) ?? {}), builtin: true }));
-	return [...builtins, ...reg.filter((m) => !BUILTIN.includes(m.id))];
+	const have = lgbmInstalled(MODELS_DIR, DATA_DIR);
+	return [...builtins, ...reg.filter((m) => !BUILTIN.includes(m.id)), ...NEW_INFO.filter((m) => m.family !== 'lightgbm' || have.includes(m.id)).map((m) => (m.id === 'grid_24h_lgbm' && !lgbm24Limits() ? { ...m, comparison_only: true } : m))];
 }
 function allowed(sig: Signal) { return listModels().filter((m) => m.signals.includes(sig) && !m.comparison_only).map((m) => m.id); }
 export function activeModelsInfo() {

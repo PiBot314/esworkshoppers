@@ -9,7 +9,7 @@
 // Actual = SB00 alone (the models' target), not SB00 + KH95 as the deployed check (KH95 is ~0.1 kW).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Reading } from './features.ts';
+import type { ModelMeta, Reading } from './features.ts';
 import { featureRow, gridBins, istKey, loadTables, STEP, type Tables } from './gridfeat.ts';
 import { parseLgbm, predictLgbm, type LgbmModel } from './lgbm.ts';
 import { weatherAt } from './weather.ts';
@@ -25,6 +25,7 @@ export const LABELS: Record<string, string> = {
 interface Meta {
 	models: Record<'1h' | '24h', { file: string; H: number }>;
 	anomaly: { K: number; floor_W: number; median_W: number[]; limit_W: number[] };
+	anomaly_24h?: { K: number; floor_W: number; median_W: number[]; limit_W: number[] };
 }
 interface NpuMeta { F: number; packed_len: number; features: string[]; lo: number[]; hi: number[] }
 
@@ -70,6 +71,45 @@ function packNpu(x: Float64Array) {
 		p[m.F + j] = nan ? 1 : 0;
 	}
 	return p;
+}
+
+/** LightGBM models the switcher can put behind Grid (1 Dec). The 24 h one needs `anomaly_24h` in meta.json. */
+export const LGBM_ACTIVE = ['grid_1h_lgbm', 'grid_1h_lgbm_npu', 'grid_24h_lgbm'];
+export const lgbm24Limits = () => !!G.meta?.anomaly_24h;
+export const isLgbm = (id: string) => LGBM_ACTIVE.includes(id);
+/** Which of the LightGBM models are installed (files present). */
+export function lgbmInstalled(modelsDir: string, dataDir: string): string[] {
+	if (!load(modelsDir, dataDir)) return [];
+	return ['grid_1h_lgbm', ...(G.npu ? ['grid_1h_lgbm_npu'] : []), 'grid_24h_lgbm'];
+}
+/** The 1 h LightGBM's limits in the shape detect.ts expects (domain 1 = grid). Throws if not installed. */
+export function lgbmMeta(id: string, modelsDir: string, dataDir: string, capacities: number[]): ModelMeta {
+	if (!load(modelsDir, dataDir) || (id === 'grid_1h_lgbm_npu' && !G.npu)) throw new Error(G.error ?? `${id} is not installed`);
+	const a = id === 'grid_24h_lgbm' ? G.meta!.anomaly_24h : G.meta!.anomaly;
+	if (!a) throw new Error(`${id} has no anomaly limits`);
+	return { model: id, domains: ['Solar', 'Grid', 'Demand'], horizon: id === 'grid_24h_lgbm' ? 96 : 4, lookback: 0, features: [], model_capacities_W: capacities,
+		anomaly: { K: a.K, floor_frac: 0, median_W: a.median_W.map((v) => [0, v, 0]), limit_W: a.limit_W.map((v) => [Infinity, v, Infinity]) } };
+}
+/**
+ * The LightGBM's forecast (made 1 h earlier; 24 h for grid_24h_lgbm) for bins starting at `bins`; `last` = start of the newest complete
+ * bin. A bin whose origin reading is missing is left out.
+ */
+export async function lgbmForecasts(id: string, bins: number[], last: number, modelsDir: string, dataDir: string,
+	runNpu: (model: string, packed: Float32Array) => Promise<{ out: number[]; npu_ms: number | null }>) {
+	const out = new Map<number, { W: number; variant: string; npu_ms: number | null }>();
+	if (!load(modelsDir, dataDir)) return out;
+	const H = id === 'grid_24h_lgbm' ? 96 : 4, mdl = H === 96 ? G.m24! : G.m1!;
+	const n = 900, end0 = last + STEP - (n - 1) * STEP, y = gridBins(G.raw, end0, n);
+	for (const t of bins) {
+		const o = (t + STEP - end0) / STEP - H;
+		if (o < 0 || o >= n || Number.isNaN(y[o])) continue;
+		const x = featureRow(mdl.features, y, end0, o, H, G.tables!, (k) => weatherAt(k));
+		if (id === 'grid_1h_lgbm_npu') {
+			const r = await runNpu(id, packNpu(x));
+			out.set(t, { W: r.out[0] * 1e6, variant: 'fp16_trees', npu_ms: r.npu_ms });
+		} else out.set(t, { W: predictLgbm(mdl, x) * 1e6, variant: 'cpu_lgbm', npu_ms: null });
+	}
+	return out;
 }
 
 export interface ShadowOut { model: string; actual_kW: number; forecast_kW: number; flagged: boolean | null }
@@ -125,7 +165,7 @@ export async function shadowCycle(T: number, modelsDir: string, dataDir: string,
 
 export function gridShadowStatus() {
 	return {
-		enabled: G.loaded, error: G.error, note: 'shadow only: never flags live; SB00 alone (the models\' target)',
+		enabled: G.loaded, error: G.error, note: 'in shadow unless chosen in the model switcher; SB00 alone (the models\' target)',
 		npu_experiment: G.npu ? 'grid_1h_lgbm_npu (FP16 trees on the HTP)' : 'not installed', last: G.last
 	};
 }

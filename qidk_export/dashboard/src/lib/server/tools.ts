@@ -230,7 +230,7 @@ const impl: Record<string, (a: Args) => ToolOutput> = {
 
 // ---- live data (the campus API, the board's NPU forecasters and the anomaly rule; live/loop.ts) ----------
 
-const SOURCE = 'Campus API: synthetic 2026 data replayed in real time. Forecasts from the LSTM models on the QIDK NPU.';
+const SOURCE = 'Campus API: synthetic 2026 data replayed in real time. Forecasts from models on the QIDK (LSTMs on the NPU, LightGBM on the CPU).';
 const NOTE = 'A flag means the reading was far from the forecast. It is not proof of a fault. Most natural flags on this synthetic data are false alarms.';
 
 function explainEvent(e: LiveEvent) {
@@ -252,7 +252,7 @@ function explainEvent(e: LiveEvent) {
 		id: e.id, time: e.time, signal: e.label, flagged: e.flagged, injected: e.injected,
 		actual_kW: e.actual_kW, forecast_kW: e.forecast_kW, limit_kW: e.limit_kW,
 		last_4_readings_kW: e.recent_kW, at_the_same_moment: e.peers,
-		forecast_by: `${e.model} on the ${e.variant === 'aimet_w8a16' ? 'NPU' : 'CPU'}${e.npu_ms != null ? ` (${e.npu_ms.toFixed(1)} ms)` : ''}`,
+		forecast_by: `${e.model} on the ${e.variant === 'aimet_w8a16' || e.variant === 'fp16_trees' ? 'NPU' : 'CPU'}${e.npu_ms != null ? ` (${e.npu_ms.toFixed(1)} ms)` : ''}`,
 		how_often_natural_flags_happen: SIGNALS[e.signal].natural_flag_rate,
 		what_it_means: hints, note: NOTE
 	};
@@ -289,7 +289,9 @@ Object.assign(impl, {
 			live_shadow_last_hours: { hours, grid: b.live.grid?.rows.map(pick) ?? [], palash_solar: b.live.pl00?.rows.map(pick) ?? [] },
 			how_to_read: 'Skill = 1 - error(model)/error(persistence); above 0 = better than "next reading = current reading". Persistence and "same time yesterday" are baselines that need no training. Live data is synthetic, so "would flag" rates are false alarms. Importance is LightGBM gain importance, not SHAP.',
 			key_findings_2025: [
-				'15 minutes ahead: persistence beats every model, for both solar and grid.',
+				'New models (20 Nov, weather and calendar inputs, 2025 test weeks): grid 1 hour ahead LightGBM R² 0.931 vs persistence 0.866; grid 24 hours ahead 0.873 vs 0.654 for same time last week; solar 1 h 0.846 and 24 h 0.818 for LightGBM, the solar LSTM about the same.',
+				'Grid LightGBM can be chosen on the Live page or runs in shadow. On the synthetic live feed its 24 h version is weak (R² 0.26 over 4 days).',
+				'The next lines are about the EARLIER models (October, no weather inputs), on a different test split. 15 minutes ahead: persistence beats every model, for both solar and grid.',
 				'1 hour ahead, solar: the guided LSTM beats both baselines (R² 0.953, skill +0.45). 1 hour ahead, grid: persistence beats every model.',
 				'24 hours ahead, solar: same time yesterday (R² 0.915) beats every model, because no model has weather data.',
 				'24 hours ahead, grid: LightGBM (R² 0.20) beats same time yesterday (R² -0.05), but every grid forecast a day ahead is weak.'
@@ -302,10 +304,11 @@ Object.assign(impl, {
 			models: listModels().map((m) => ({
 				id: m.id, name: m.label, family: m.family, horizon: m.horizon <= 4 ? '1 hour' : '24 hours',
 				test_R2_15min: m.test_first_step_R2 ? { solar: m.test_first_step_R2.Solar, grid: m.test_first_step_R2.Grid } : 'not scored',
+				test_R2_grid_at_horizon: m.test_horizon_R2?.Grid ?? null, runs_on: m.runs_on ?? 'NPU W8A16', note: m.note ?? null, can_be_chosen: !m.comparison_only && m.signals.length > 0,
 				npu_vs_fp32_sqnr_dB: m.sqnr_db ?? null, npu_ms: m.npu_ms ?? null,
 				used_now_for: (['grid', 'pl00'] as const).filter((s) => act[s]?.id === m.id).map((s) => (s === 'grid' ? 'campus grid draw' : 'Palash solar'))
 			})),
-			note: 'R² of the +15-minute forecast on the 2025 test split (higher is better, 1 = perfect). Only people can switch models, on the Live page; you cannot.'
+			note: 'test_R2_15min: +15-minute forecast, 2025 test split; test_R2_grid_at_horizon: forecast at the horizon on other 2025 test weeks, so do not compare the two (1 = perfect). Only people can switch models, on the Live page; you cannot.'
 		} };
 	},
 	explain_anomaly(a: Args) {
